@@ -8,7 +8,7 @@ An independent infrastructure control-plane project for humans, AI agents, and p
 
 ## Run
 
-For the real cluster setup and lifecycle, see [the live-cluster guide](docs/live-cluster.md). The simulation remains the default.
+For the real cluster setup and lifecycle, see [the live-cluster guide](docs/live-cluster.md). To present it from a VMware Windows guest, see [the private VM demo guide](docs/windows-demo.md). The simulation remains the default.
 
 ```bash
 go run ./cmd/forge-control-plane
