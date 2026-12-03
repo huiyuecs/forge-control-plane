@@ -1,0 +1,42 @@
+# Simulator-only starter. No cluster provisioning permissions are granted.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forge-control-plane
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: forge-control-plane}
+  template:
+    metadata:
+      labels: {app: forge-control-plane}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: api
+          image: forge-control-plane:dev
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forge-control-plane
+spec:
+  type: ClusterIP
+  selector: {app: forge-control-plane}
+  ports: [{name: http, port: 8080, targetPort: http}]
