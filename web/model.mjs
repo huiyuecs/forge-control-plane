@@ -22,3 +22,10 @@ export function transition(request,action){
  }else if(!(action==='advance'&&result.state==='Ready')&&!(action==='approve'&&['Provisioning','Ready'].includes(result.state)))throw new Error('Approve the request before advancing its simulation.');
  return result;
 }
+
+// Private VM demos use HTTP; getRandomValues works without a secure context.
+export function createIdempotencyKey(random=globalThis.crypto){
+ if(!random?.getRandomValues)throw new Error('This browser does not provide secure random values.');
+ const bytes=random.getRandomValues(new Uint8Array(16));
+ return 'request-'+Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('');
+}
