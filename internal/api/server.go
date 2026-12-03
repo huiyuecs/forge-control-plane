@@ -16,33 +16,51 @@ import (
 )
 
 type Server struct {
-	store    *store.Store
+	store    store.Repository
 	requests atomic.Uint64
 	advances atomic.Uint64
 }
 
-func New(s *store.Store, webRoot string) http.Handler {
+func New(s store.Repository, webRoot string) http.Handler {
 	server := &Server{store: s}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { write(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
-		write(w, 200, map[string]string{"status": "ready", "mode": "simulation"})
+		if err := server.store.Check(r.Context()); err != nil {
+			failure(w, err)
+			return
+		}
+		write(w, 200, map[string]string{"status": "ready", "mode": server.store.Config().Mode})
 	})
 	mux.HandleFunc("GET /api/v1/snapshot", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(demo.Snapshot)
 	})
-	mux.HandleFunc("GET /api/v1/providers", func(w http.ResponseWriter, r *http.Request) {
-		var snapshot struct {
-			Providers json.RawMessage `json:"providers"`
+	mux.HandleFunc("GET /api/v1/config", func(w http.ResponseWriter, r *http.Request) { write(w, 200, server.store.Config()) })
+	mux.HandleFunc("GET /api/v1/providers", func(w http.ResponseWriter, r *http.Request) { write(w, 200, server.store.Capabilities(r.Context())) })
+	mux.HandleFunc("GET /api/v1/requests", func(w http.ResponseWriter, r *http.Request) {
+		items, err := server.store.ListRequests(r.Context())
+		if err != nil {
+			failure(w, err)
+			return
 		}
-		json.Unmarshal(demo.Snapshot, &snapshot)
-		write(w, 200, snapshot.Providers)
+		write(w, 200, items)
 	})
-	mux.HandleFunc("GET /api/v1/requests", func(w http.ResponseWriter, r *http.Request) { write(w, 200, server.store.List()) })
+	mux.HandleFunc("DELETE /api/v1/requests/{id}", func(w http.ResponseWriter, r *http.Request) {
+		item, err := server.store.DeleteRequest(r.Context(), r.PathValue("id"))
+		if err != nil {
+			failure(w, err)
+			return
+		}
+		code := 202
+		if item.State == "Deleted" {
+			code = 200
+		}
+		write(w, code, item)
+	})
 	mux.HandleFunc("POST /api/v1/requests", server.create)
 	mux.HandleFunc("GET /api/v1/requests/{id}", func(w http.ResponseWriter, r *http.Request) {
-		item, err := server.store.Get(r.PathValue("id"))
+		item, err := server.store.GetRequest(r.Context(), r.PathValue("id"))
 		if err != nil {
 			failure(w, err)
 			return
@@ -64,7 +82,7 @@ func New(s *store.Store, webRoot string) http.Handler {
 	}
 	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
-		fmt.Fprintf(w, "# HELP forge_http_requests_total HTTP requests received by this process.\n# TYPE forge_http_requests_total counter\nforge_http_requests_total %d\n# HELP forge_simulation_advance_calls_total Successful simulated advance calls including idempotent replays.\n# TYPE forge_simulation_advance_calls_total counter\nforge_simulation_advance_calls_total %d\n", server.requests.Load(), server.advances.Load())
+		fmt.Fprintf(w, "# HELP forge_http_requests_total HTTP requests received by this process.\n# TYPE forge_http_requests_total counter\nforge_http_requests_total %d\n# HELP forge_workflow_advance_calls_total Successful advance calls including idempotent replays.\n# TYPE forge_workflow_advance_calls_total counter\nforge_workflow_advance_calls_total %d\n", server.requests.Load(), server.advances.Load())
 	})
 	mux.Handle("GET /", http.FileServer(http.Dir(webRoot)))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -72,7 +90,7 @@ func New(s *store.Store, webRoot string) http.Handler {
 		server.requests.Add(1)
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "no-store")
-		if r.Method == "POST" && ((r.Header.Get("Origin") != "" && r.Header.Get("Origin") != "http://"+r.Host) || r.Header.Get("Sec-Fetch-Site") == "cross-site") {
+		if (r.Method == "POST" || r.Method == "DELETE" || r.Method == "PUT" || r.Method == "PATCH") && ((r.Header.Get("Origin") != "" && r.Header.Get("Origin") != "http://"+r.Host) || r.Header.Get("Sec-Fetch-Site") == "cross-site") {
 			write(w, 403, map[string]string{"error": "cross-origin mutation rejected"})
 			return
 		}
@@ -110,7 +128,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		write(w, 400, map[string]string{"error": err.Error()})
 		return
 	}
-	item, created, err := s.store.Create(key, spec)
+	item, created, err := s.store.CreateRequest(r.Context(), key, spec)
 	if err != nil {
 		failure(w, err)
 		return
@@ -137,12 +155,16 @@ func failure(w http.ResponseWriter, err error) {
 		code = 404
 	case errors.Is(err, store.ErrConflict):
 		code = 409
+	case errors.Is(err, store.ErrInvalid):
+		code = 400
+	case errors.Is(err, store.ErrUnavailable):
+		code = 503
 	case errors.Is(err, store.ErrCapacity):
 		code = 503
 	}
 	message := err.Error()
 	if code == 500 {
-		message = "internal simulation error"
+		message = "internal provider error"
 	}
 	write(w, code, map[string]string{"error": message})
 }

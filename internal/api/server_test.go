@@ -163,3 +163,35 @@ func TestCapacityLimit(t *testing.T) {
 		t.Fatal("replay must work at capacity")
 	}
 }
+
+func TestDeleteAndConfiguration(t *testing.T) {
+	h := handler()
+	created := call(h, "POST", "/api/v1/requests", valid, "delete-key")
+	var item domain.Request
+	json.Unmarshal(created.Body.Bytes(), &item)
+	path := "/api/v1/requests/" + item.ID
+	deleted := call(h, "DELETE", path, "", "")
+	if deleted.Code != 200 {
+		t.Fatal(deleted.Code, deleted.Body)
+	}
+	json.Unmarshal(deleted.Body.Bytes(), &item)
+	if item.State != "Deleted" {
+		t.Fatal(item)
+	}
+	if call(h, "POST", path+"/approve", "", "").Code != 409 {
+		t.Fatal("deleted request approved")
+	}
+	config := call(h, "GET", "/api/v1/config", "", "")
+	if config.Code != 200 || !strings.Contains(config.Body.String(), `"mode":"simulation"`) {
+		t.Fatal(config.Body)
+	}
+}
+func TestCrossOriginDeleteRejected(t *testing.T) {
+	req := httptest.NewRequest("DELETE", "http://localhost/api/v1/requests/any", nil)
+	req.Header.Set("Origin", "https://untrusted.example")
+	w := httptest.NewRecorder()
+	handler().ServeHTTP(w, req)
+	if w.Code != 403 {
+		t.Fatal(w.Code)
+	}
+}
