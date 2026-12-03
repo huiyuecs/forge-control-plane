@@ -1,0 +1,2397 @@
+{
+  "mode": "simulation",
+  "capturedAt": "2026-12-03T16:00:00Z",
+  "nodes": [
+    {
+      "id": "node-01",
+      "region": "us-west",
+      "rack": "rack-01",
+      "status": "Ready",
+      "gpuCount": 8,
+      "gpuUtil": 68,
+      "cpuCapacity": 64,
+      "cpuUsed": 28,
+      "memoryCapacityGiB": 256,
+      "memoryUsedGiB": 110,
+      "temperatureC": 54,
+      "networkGbps": 22.0
+    },
+    {
+      "id": "node-02",
+      "region": "us-west",
+      "rack": "rack-01",
+      "status": "Ready",
+      "gpuCount": 8,
+      "gpuUtil": 76,
+      "cpuCapacity": 64,
+      "cpuUsed": 31,
+      "memoryCapacityGiB": 256,
+      "memoryUsedGiB": 121,
+      "temperatureC": 57,
+      "networkGbps": 25.7
+    },
+    {
+      "id": "node-03",
+      "region": "us-west",
+      "rack": "rack-02",
+      "status": "Ready",
+      "gpuCount": 8,
+      "gpuUtil": 67,
+      "cpuCapacity": 64,
+      "cpuUsed": 34,
+      "memoryCapacityGiB": 256,
+      "memoryUsedGiB": 132,
+      "temperatureC": 60,
+      "networkGbps": 29.4
+    },
+    {
+      "id": "node-04",
+      "region": "us-west",
+      "rack": "rack-02",
+      "status": "Degraded",
+      "gpuCount": 8,
+      "gpuUtil": 49,
+      "cpuCapacity": 64,
+      "cpuUsed": 37,
+      "memoryCapacityGiB": 256,
+      "memoryUsedGiB": 143,
+      "temperatureC": 63,
+      "networkGbps": 33.1
+    },
+    {
+      "id": "node-05",
+      "region": "us-west",
+      "rack": "rack-03",
+      "status": "Ready",
+      "gpuCount": 8,
+      "gpuUtil": 38,
+      "cpuCapacity": 64,
+      "cpuUsed": 40,
+      "memoryCapacityGiB": 256,
+      "memoryUsedGiB": 154,
+      "temperatureC": 66,
+      "networkGbps": 36.8
+    },
+    {
+      "id": "node-06",
+      "region": "us-east",
+      "rack": "rack-03",
+      "status": "Ready",
+      "gpuCount": 8,
+      "gpuUtil": 45,
+      "cpuCapacity": 64,
+      "cpuUsed": 43,
+      "memoryCapacityGiB": 256,
+      "memoryUsedGiB": 165,
+      "temperatureC": 69,
+      "networkGbps": 40.5
+    },
+    {
+      "id": "node-07",
+      "region": "us-east",
+      "rack": "rack-04",
+      "status": "Ready",
+      "gpuCount": 8,
+      "gpuUtil": 63,
+      "cpuCapacity": 64,
+      "cpuUsed": 46,
+      "memoryCapacityGiB": 256,
+      "memoryUsedGiB": 176,
+      "temperatureC": 72,
+      "networkGbps": 44.2
+    },
+    {
+      "id": "node-08",
+      "region": "us-east",
+      "rack": "rack-04",
+      "status": "Ready",
+      "gpuCount": 8,
+      "gpuUtil": 75,
+      "cpuCapacity": 64,
+      "cpuUsed": 49,
+      "memoryCapacityGiB": 256,
+      "memoryUsedGiB": 187,
+      "temperatureC": 75,
+      "networkGbps": 47.9
+    }
+  ],
+  "resources": [
+    {
+      "id": "wl-1001",
+      "name": "inference-gateway",
+      "kind": "container",
+      "region": "us-east",
+      "namespace": "platform",
+      "state": "Running",
+      "cpu": 4,
+      "memoryGiB": 16,
+      "node": "node-01",
+      "owner": "Human",
+      "age": "3h 12m"
+    },
+    {
+      "id": "wl-1002",
+      "name": "embedding-service",
+      "kind": "container",
+      "region": "us-west",
+      "namespace": "research",
+      "state": "Running",
+      "cpu": 4,
+      "memoryGiB": 16,
+      "node": "node-02",
+      "owner": "AI Agent",
+      "age": "3h 12m"
+    },
+    {
+      "id": "wl-1003",
+      "name": "training-worker",
+      "kind": "container",
+      "region": "us-west",
+      "namespace": "platform",
+      "state": "Degraded",
+      "cpu": 4,
+      "memoryGiB": 16,
+      "node": "node-03",
+      "owner": "Human",
+      "age": "3h 12m"
+    },
+    {
+      "id": "wl-1004",
+      "name": "research-notebook",
+      "kind": "container",
+      "region": "us-east",
+      "namespace": "research",
+      "state": "Running",
+      "cpu": 4,
+      "memoryGiB": 16,
+      "node": "node-04",
+      "owner": "Human",
+      "age": "3h 12m"
+    },
+    {
+      "id": "wl-1005",
+      "name": "evaluation-batch",
+      "kind": "container",
+      "region": "us-west",
+      "namespace": "platform",
+      "state": "Running",
+      "cpu": 4,
+      "memoryGiB": 16,
+      "node": "node-05",
+      "owner": "AI Agent",
+      "age": "3h 12m"
+    },
+    {
+      "id": "wl-1006",
+      "name": "feature-pipeline",
+      "kind": "container",
+      "region": "us-west",
+      "namespace": "research",
+      "state": "Running",
+      "cpu": 4,
+      "memoryGiB": 16,
+      "node": "node-06",
+      "owner": "Human",
+      "age": "3h 12m"
+    },
+    {
+      "id": "wl-1007",
+      "name": "model-registry",
+      "kind": "container",
+      "region": "us-east",
+      "namespace": "platform",
+      "state": "Running",
+      "cpu": 4,
+      "memoryGiB": 16,
+      "node": "node-07",
+      "owner": "Human",
+      "age": "3h 12m"
+    },
+    {
+      "id": "wl-1008",
+      "name": "dataset-indexer",
+      "kind": "container",
+      "region": "us-west",
+      "namespace": "research",
+      "state": "Running",
+      "cpu": 4,
+      "memoryGiB": 16,
+      "node": "node-08",
+      "owner": "AI Agent",
+      "age": "3h 12m"
+    },
+    {
+      "id": "wl-1009",
+      "name": "vm-research-01",
+      "kind": "vm",
+      "region": "us-west",
+      "namespace": "platform",
+      "state": "Running",
+      "cpu": 8,
+      "memoryGiB": 32,
+      "node": "node-01",
+      "owner": "Human",
+      "age": "3h 12m"
+    },
+    {
+      "id": "wl-1010",
+      "name": "vm-build-02",
+      "kind": "vm",
+      "region": "us-east",
+      "namespace": "research",
+      "state": "Running",
+      "cpu": 8,
+      "memoryGiB": 32,
+      "node": "node-02",
+      "owner": "Human",
+      "age": "42m"
+    },
+    {
+      "id": "wl-1011",
+      "name": "vm-network-lab",
+      "kind": "vm",
+      "region": "us-west",
+      "namespace": "platform",
+      "state": "Pending",
+      "cpu": 8,
+      "memoryGiB": 32,
+      "node": "node-03",
+      "owner": "AI Agent",
+      "age": "42m"
+    },
+    {
+      "id": "wl-1012",
+      "name": "vm-analysis-04",
+      "kind": "vm",
+      "region": "us-west",
+      "namespace": "research",
+      "state": "Running",
+      "cpu": 8,
+      "memoryGiB": 32,
+      "node": "node-04",
+      "owner": "Human",
+      "age": "42m"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "run-2401",
+      "name": "Provision inference pool",
+      "resource": "inference-gateway",
+      "actor": "AI Agent",
+      "region": "us-east",
+      "state": "Completed",
+      "duration": "38s",
+      "steps": [
+        {
+          "name": "Validate intent",
+          "state": "Completed"
+        },
+        {
+          "name": "Check policy",
+          "state": "Completed"
+        },
+        {
+          "name": "Provision provider resource",
+          "state": "Completed"
+        },
+        {
+          "name": "Observe readiness",
+          "state": "Completed"
+        }
+      ],
+      "detail": "Synthetic workflow history for exploring orchestration state."
+    },
+    {
+      "id": "run-2402",
+      "name": "Create research VM",
+      "resource": "embedding-service",
+      "actor": "Human",
+      "region": "us-west",
+      "state": "Running",
+      "duration": "24s",
+      "steps": [
+        {
+          "name": "Validate intent",
+          "state": "Completed"
+        },
+        {
+          "name": "Check policy",
+          "state": "Completed"
+        },
+        {
+          "name": "Provision provider resource",
+          "state": "Running"
+        },
+        {
+          "name": "Observe readiness",
+          "state": "Pending"
+        }
+      ],
+      "detail": "Synthetic workflow history for exploring orchestration state."
+    },
+    {
+      "id": "run-2403",
+      "name": "Resize experiment environment",
+      "resource": "training-worker",
+      "actor": "Partner API",
+      "region": "us-east",
+      "state": "Awaiting approval",
+      "duration": "\u2014",
+      "steps": [
+        {
+          "name": "Validate intent",
+          "state": "Completed"
+        },
+        {
+          "name": "Check policy",
+          "state": "Completed"
+        },
+        {
+          "name": "Provision provider resource",
+          "state": "Pending"
+        },
+        {
+          "name": "Observe readiness",
+          "state": "Pending"
+        }
+      ],
+      "detail": "Synthetic workflow history for exploring orchestration state."
+    },
+    {
+      "id": "run-2404",
+      "name": "Attach storage volume",
+      "resource": "research-notebook",
+      "actor": "AI Agent",
+      "region": "us-west",
+      "state": "Failed",
+      "duration": "1m 12s",
+      "steps": [
+        {
+          "name": "Validate intent",
+          "state": "Completed"
+        },
+        {
+          "name": "Check policy",
+          "state": "Completed"
+        },
+        {
+          "name": "Provision provider resource",
+          "state": "Failed"
+        },
+        {
+          "name": "Observe readiness",
+          "state": "Pending"
+        }
+      ],
+      "detail": "DNS lookup timed out while checking storage endpoint; retry budget exhausted."
+    },
+    {
+      "id": "run-2405",
+      "name": "Recycle expired sandbox",
+      "resource": "evaluation-batch",
+      "actor": "Human",
+      "region": "us-east",
+      "state": "Completed",
+      "duration": "16s",
+      "steps": [
+        {
+          "name": "Validate intent",
+          "state": "Completed"
+        },
+        {
+          "name": "Check policy",
+          "state": "Completed"
+        },
+        {
+          "name": "Provision provider resource",
+          "state": "Completed"
+        },
+        {
+          "name": "Observe readiness",
+          "state": "Completed"
+        }
+      ],
+      "detail": "Synthetic workflow history for exploring orchestration state."
+    },
+    {
+      "id": "run-2406",
+      "name": "Reconcile node capacity",
+      "resource": "feature-pipeline",
+      "actor": "Partner API",
+      "region": "us-west",
+      "state": "Running",
+      "duration": "8s",
+      "steps": [
+        {
+          "name": "Validate intent",
+          "state": "Completed"
+        },
+        {
+          "name": "Check policy",
+          "state": "Completed"
+        },
+        {
+          "name": "Provision provider resource",
+          "state": "Running"
+        },
+        {
+          "name": "Observe readiness",
+          "state": "Pending"
+        }
+      ],
+      "detail": "Synthetic workflow history for exploring orchestration state."
+    },
+    {
+      "id": "run-2407",
+      "name": "Apply network policy",
+      "resource": "model-registry",
+      "actor": "AI Agent",
+      "region": "us-east",
+      "state": "Completed",
+      "duration": "11s",
+      "steps": [
+        {
+          "name": "Validate intent",
+          "state": "Completed"
+        },
+        {
+          "name": "Check policy",
+          "state": "Completed"
+        },
+        {
+          "name": "Provision provider resource",
+          "state": "Completed"
+        },
+        {
+          "name": "Observe readiness",
+          "state": "Completed"
+        }
+      ],
+      "detail": "Synthetic workflow history for exploring orchestration state."
+    },
+    {
+      "id": "run-2408",
+      "name": "Create build environment",
+      "resource": "dataset-indexer",
+      "actor": "Human",
+      "region": "us-west",
+      "state": "Completed",
+      "duration": "29s",
+      "steps": [
+        {
+          "name": "Validate intent",
+          "state": "Completed"
+        },
+        {
+          "name": "Check policy",
+          "state": "Completed"
+        },
+        {
+          "name": "Provision provider resource",
+          "state": "Completed"
+        },
+        {
+          "name": "Observe readiness",
+          "state": "Completed"
+        }
+      ],
+      "detail": "Synthetic workflow history for exploring orchestration state."
+    }
+  ],
+  "series": {
+    "all": {
+      "15m": [
+        {
+          "minute": 0,
+          "requests": 30.0,
+          "latencyMs": 48.7,
+          "gpuUtil": 69.0,
+          "reconcileMs": 145.0,
+          "errors": 1
+        },
+        {
+          "minute": 1,
+          "requests": 31.6,
+          "latencyMs": 48.6,
+          "gpuUtil": 70.9,
+          "reconcileMs": 157.0,
+          "errors": 0
+        },
+        {
+          "minute": 2,
+          "requests": 31.6,
+          "latencyMs": 45.8,
+          "gpuUtil": 71.6,
+          "reconcileMs": 166.9,
+          "errors": 0
+        },
+        {
+          "minute": 3,
+          "requests": 31.1,
+          "latencyMs": 41.9,
+          "gpuUtil": 71.7,
+          "reconcileMs": 173.3,
+          "errors": 0
+        },
+        {
+          "minute": 4,
+          "requests": 30.9,
+          "latencyMs": 38.9,
+          "gpuUtil": 72.2,
+          "reconcileMs": 174.9,
+          "errors": 0
+        },
+        {
+          "minute": 5,
+          "requests": 31.0,
+          "latencyMs": 37.7,
+          "gpuUtil": 73.4,
+          "reconcileMs": 171.6,
+          "errors": 0
+        },
+        {
+          "minute": 6,
+          "requests": 30.6,
+          "latencyMs": 37.7,
+          "gpuUtil": 75.4,
+          "reconcileMs": 163.9,
+          "errors": 0
+        },
+        {
+          "minute": 7,
+          "requests": 28.9,
+          "latencyMs": 37.6,
+          "gpuUtil": 77.5,
+          "reconcileMs": 153.0,
+          "errors": 0
+        },
+        {
+          "minute": 8,
+          "requests": 26.0,
+          "latencyMs": 36.1,
+          "gpuUtil": 78.7,
+          "reconcileMs": 140.9,
+          "errors": 1
+        },
+        {
+          "minute": 9,
+          "requests": 22.9,
+          "latencyMs": 33.0,
+          "gpuUtil": 78.1,
+          "reconcileMs": 129.4,
+          "errors": 0
+        },
+        {
+          "minute": 10,
+          "requests": 21.2,
+          "latencyMs": 29.4,
+          "gpuUtil": 75.7,
+          "reconcileMs": 120.5,
+          "errors": 0
+        },
+        {
+          "minute": 11,
+          "requests": 22.0,
+          "latencyMs": 27.3,
+          "gpuUtil": 71.7,
+          "reconcileMs": 115.6,
+          "errors": 0
+        },
+        {
+          "minute": 12,
+          "requests": 25.1,
+          "latencyMs": 28.1,
+          "gpuUtil": 67.3,
+          "reconcileMs": 115.6,
+          "errors": 0
+        },
+        {
+          "minute": 13,
+          "requests": 29.1,
+          "latencyMs": 32.1,
+          "gpuUtil": 63.4,
+          "reconcileMs": 120.5,
+          "errors": 0
+        },
+        {
+          "minute": 14,
+          "requests": 32.1,
+          "latencyMs": 38.0,
+          "gpuUtil": 60.8,
+          "reconcileMs": 129.5,
+          "errors": 0
+        },
+        {
+          "minute": 15,
+          "requests": 33.2,
+          "latencyMs": 43.5,
+          "gpuUtil": 59.7,
+          "reconcileMs": 141.0,
+          "errors": 0
+        },
+        {
+          "minute": 16,
+          "requests": 32.4,
+          "latencyMs": 46.6,
+          "gpuUtil": 59.5,
+          "reconcileMs": 153.2,
+          "errors": 1
+        },
+        {
+          "minute": 17,
+          "requests": 30.9,
+          "latencyMs": 46.8,
+          "gpuUtil": 59.5,
+          "reconcileMs": 164.0,
+          "errors": 0
+        },
+        {
+          "minute": 18,
+          "requests": 29.8,
+          "latencyMs": 44.8,
+          "gpuUtil": 58.8,
+          "reconcileMs": 171.7,
+          "errors": 3
+        },
+        {
+          "minute": 19,
+          "requests": 29.1,
+          "latencyMs": 42.4,
+          "gpuUtil": 57.4,
+          "reconcileMs": 174.9,
+          "errors": 0
+        },
+        {
+          "minute": 20,
+          "requests": 28.4,
+          "latencyMs": 41.0,
+          "gpuUtil": 55.5,
+          "reconcileMs": 173.2,
+          "errors": 0
+        },
+        {
+          "minute": 21,
+          "requests": 27.0,
+          "latencyMs": 41.0,
+          "gpuUtil": 54.0,
+          "reconcileMs": 166.8,
+          "errors": 0
+        },
+        {
+          "minute": 22,
+          "requests": 24.6,
+          "latencyMs": 41.5,
+          "gpuUtil": 53.9,
+          "reconcileMs": 156.8,
+          "errors": 0
+        },
+        {
+          "minute": 23,
+          "requests": 22.5,
+          "latencyMs": 40.9,
+          "gpuUtil": 55.6,
+          "reconcileMs": 144.8,
+          "errors": 0
+        },
+        {
+          "minute": 24,
+          "requests": 21.8,
+          "latencyMs": 38.2,
+          "gpuUtil": 59.1,
+          "reconcileMs": 132.9,
+          "errors": 1
+        }
+      ],
+      "1h": [
+        {
+          "minute": 0,
+          "requests": 30.0,
+          "latencyMs": 48.7,
+          "gpuUtil": 69.0,
+          "reconcileMs": 145.0,
+          "errors": 1
+        },
+        {
+          "minute": 1,
+          "requests": 31.6,
+          "latencyMs": 48.6,
+          "gpuUtil": 70.9,
+          "reconcileMs": 157.0,
+          "errors": 0
+        },
+        {
+          "minute": 2,
+          "requests": 31.6,
+          "latencyMs": 45.8,
+          "gpuUtil": 71.6,
+          "reconcileMs": 166.9,
+          "errors": 0
+        },
+        {
+          "minute": 3,
+          "requests": 31.1,
+          "latencyMs": 41.9,
+          "gpuUtil": 71.7,
+          "reconcileMs": 173.3,
+          "errors": 0
+        },
+        {
+          "minute": 4,
+          "requests": 30.9,
+          "latencyMs": 38.9,
+          "gpuUtil": 72.2,
+          "reconcileMs": 174.9,
+          "errors": 0
+        },
+        {
+          "minute": 5,
+          "requests": 31.0,
+          "latencyMs": 37.7,
+          "gpuUtil": 73.4,
+          "reconcileMs": 171.6,
+          "errors": 0
+        },
+        {
+          "minute": 6,
+          "requests": 30.6,
+          "latencyMs": 37.7,
+          "gpuUtil": 75.4,
+          "reconcileMs": 163.9,
+          "errors": 0
+        },
+        {
+          "minute": 7,
+          "requests": 28.9,
+          "latencyMs": 37.6,
+          "gpuUtil": 77.5,
+          "reconcileMs": 153.0,
+          "errors": 0
+        },
+        {
+          "minute": 8,
+          "requests": 26.0,
+          "latencyMs": 36.1,
+          "gpuUtil": 78.7,
+          "reconcileMs": 140.9,
+          "errors": 1
+        },
+        {
+          "minute": 9,
+          "requests": 22.9,
+          "latencyMs": 33.0,
+          "gpuUtil": 78.1,
+          "reconcileMs": 129.4,
+          "errors": 0
+        },
+        {
+          "minute": 10,
+          "requests": 21.2,
+          "latencyMs": 29.4,
+          "gpuUtil": 75.7,
+          "reconcileMs": 120.5,
+          "errors": 0
+        },
+        {
+          "minute": 11,
+          "requests": 22.0,
+          "latencyMs": 27.3,
+          "gpuUtil": 71.7,
+          "reconcileMs": 115.6,
+          "errors": 0
+        },
+        {
+          "minute": 12,
+          "requests": 25.1,
+          "latencyMs": 28.1,
+          "gpuUtil": 67.3,
+          "reconcileMs": 115.6,
+          "errors": 0
+        },
+        {
+          "minute": 13,
+          "requests": 29.1,
+          "latencyMs": 32.1,
+          "gpuUtil": 63.4,
+          "reconcileMs": 120.5,
+          "errors": 0
+        },
+        {
+          "minute": 14,
+          "requests": 32.1,
+          "latencyMs": 38.0,
+          "gpuUtil": 60.8,
+          "reconcileMs": 129.5,
+          "errors": 0
+        },
+        {
+          "minute": 15,
+          "requests": 33.2,
+          "latencyMs": 43.5,
+          "gpuUtil": 59.7,
+          "reconcileMs": 141.0,
+          "errors": 0
+        },
+        {
+          "minute": 16,
+          "requests": 32.4,
+          "latencyMs": 46.6,
+          "gpuUtil": 59.5,
+          "reconcileMs": 153.2,
+          "errors": 1
+        },
+        {
+          "minute": 17,
+          "requests": 30.9,
+          "latencyMs": 46.8,
+          "gpuUtil": 59.5,
+          "reconcileMs": 164.0,
+          "errors": 0
+        },
+        {
+          "minute": 18,
+          "requests": 29.8,
+          "latencyMs": 44.8,
+          "gpuUtil": 58.8,
+          "reconcileMs": 171.7,
+          "errors": 3
+        },
+        {
+          "minute": 19,
+          "requests": 29.1,
+          "latencyMs": 42.4,
+          "gpuUtil": 57.4,
+          "reconcileMs": 174.9,
+          "errors": 0
+        },
+        {
+          "minute": 20,
+          "requests": 28.4,
+          "latencyMs": 41.0,
+          "gpuUtil": 55.5,
+          "reconcileMs": 173.2,
+          "errors": 0
+        },
+        {
+          "minute": 21,
+          "requests": 27.0,
+          "latencyMs": 41.0,
+          "gpuUtil": 54.0,
+          "reconcileMs": 166.8,
+          "errors": 0
+        },
+        {
+          "minute": 22,
+          "requests": 24.6,
+          "latencyMs": 41.5,
+          "gpuUtil": 53.9,
+          "reconcileMs": 156.8,
+          "errors": 0
+        },
+        {
+          "minute": 23,
+          "requests": 22.5,
+          "latencyMs": 40.9,
+          "gpuUtil": 55.6,
+          "reconcileMs": 144.8,
+          "errors": 0
+        },
+        {
+          "minute": 24,
+          "requests": 21.8,
+          "latencyMs": 38.2,
+          "gpuUtil": 59.1,
+          "reconcileMs": 132.9,
+          "errors": 1
+        }
+      ],
+      "24h": [
+        {
+          "minute": 0,
+          "requests": 30.0,
+          "latencyMs": 48.7,
+          "gpuUtil": 69.0,
+          "reconcileMs": 145.0,
+          "errors": 1
+        },
+        {
+          "minute": 1,
+          "requests": 31.6,
+          "latencyMs": 48.6,
+          "gpuUtil": 70.9,
+          "reconcileMs": 157.0,
+          "errors": 0
+        },
+        {
+          "minute": 2,
+          "requests": 31.6,
+          "latencyMs": 45.8,
+          "gpuUtil": 71.6,
+          "reconcileMs": 166.9,
+          "errors": 0
+        },
+        {
+          "minute": 3,
+          "requests": 31.1,
+          "latencyMs": 41.9,
+          "gpuUtil": 71.7,
+          "reconcileMs": 173.3,
+          "errors": 0
+        },
+        {
+          "minute": 4,
+          "requests": 30.9,
+          "latencyMs": 38.9,
+          "gpuUtil": 72.2,
+          "reconcileMs": 174.9,
+          "errors": 0
+        },
+        {
+          "minute": 5,
+          "requests": 31.0,
+          "latencyMs": 37.7,
+          "gpuUtil": 73.4,
+          "reconcileMs": 171.6,
+          "errors": 0
+        },
+        {
+          "minute": 6,
+          "requests": 30.6,
+          "latencyMs": 37.7,
+          "gpuUtil": 75.4,
+          "reconcileMs": 163.9,
+          "errors": 0
+        },
+        {
+          "minute": 7,
+          "requests": 28.9,
+          "latencyMs": 37.6,
+          "gpuUtil": 77.5,
+          "reconcileMs": 153.0,
+          "errors": 0
+        },
+        {
+          "minute": 8,
+          "requests": 26.0,
+          "latencyMs": 36.1,
+          "gpuUtil": 78.7,
+          "reconcileMs": 140.9,
+          "errors": 1
+        },
+        {
+          "minute": 9,
+          "requests": 22.9,
+          "latencyMs": 33.0,
+          "gpuUtil": 78.1,
+          "reconcileMs": 129.4,
+          "errors": 0
+        },
+        {
+          "minute": 10,
+          "requests": 21.2,
+          "latencyMs": 29.4,
+          "gpuUtil": 75.7,
+          "reconcileMs": 120.5,
+          "errors": 0
+        },
+        {
+          "minute": 11,
+          "requests": 22.0,
+          "latencyMs": 27.3,
+          "gpuUtil": 71.7,
+          "reconcileMs": 115.6,
+          "errors": 0
+        },
+        {
+          "minute": 12,
+          "requests": 25.1,
+          "latencyMs": 28.1,
+          "gpuUtil": 67.3,
+          "reconcileMs": 115.6,
+          "errors": 0
+        },
+        {
+          "minute": 13,
+          "requests": 29.1,
+          "latencyMs": 32.1,
+          "gpuUtil": 63.4,
+          "reconcileMs": 120.5,
+          "errors": 0
+        },
+        {
+          "minute": 14,
+          "requests": 32.1,
+          "latencyMs": 38.0,
+          "gpuUtil": 60.8,
+          "reconcileMs": 129.5,
+          "errors": 0
+        },
+        {
+          "minute": 15,
+          "requests": 33.2,
+          "latencyMs": 43.5,
+          "gpuUtil": 59.7,
+          "reconcileMs": 141.0,
+          "errors": 0
+        },
+        {
+          "minute": 16,
+          "requests": 32.4,
+          "latencyMs": 46.6,
+          "gpuUtil": 59.5,
+          "reconcileMs": 153.2,
+          "errors": 1
+        },
+        {
+          "minute": 17,
+          "requests": 30.9,
+          "latencyMs": 46.8,
+          "gpuUtil": 59.5,
+          "reconcileMs": 164.0,
+          "errors": 0
+        },
+        {
+          "minute": 18,
+          "requests": 29.8,
+          "latencyMs": 44.8,
+          "gpuUtil": 58.8,
+          "reconcileMs": 171.7,
+          "errors": 3
+        },
+        {
+          "minute": 19,
+          "requests": 29.1,
+          "latencyMs": 42.4,
+          "gpuUtil": 57.4,
+          "reconcileMs": 174.9,
+          "errors": 0
+        },
+        {
+          "minute": 20,
+          "requests": 28.4,
+          "latencyMs": 41.0,
+          "gpuUtil": 55.5,
+          "reconcileMs": 173.2,
+          "errors": 0
+        },
+        {
+          "minute": 21,
+          "requests": 27.0,
+          "latencyMs": 41.0,
+          "gpuUtil": 54.0,
+          "reconcileMs": 166.8,
+          "errors": 0
+        },
+        {
+          "minute": 22,
+          "requests": 24.6,
+          "latencyMs": 41.5,
+          "gpuUtil": 53.9,
+          "reconcileMs": 156.8,
+          "errors": 0
+        },
+        {
+          "minute": 23,
+          "requests": 22.5,
+          "latencyMs": 40.9,
+          "gpuUtil": 55.6,
+          "reconcileMs": 144.8,
+          "errors": 0
+        },
+        {
+          "minute": 24,
+          "requests": 21.8,
+          "latencyMs": 38.2,
+          "gpuUtil": 59.1,
+          "reconcileMs": 132.9,
+          "errors": 1
+        }
+      ]
+    },
+    "us-west": {
+      "15m": [
+        {
+          "minute": 0,
+          "requests": 23.2,
+          "latencyMs": 46.9,
+          "gpuUtil": 78.3,
+          "reconcileMs": 170.2,
+          "errors": 1
+        },
+        {
+          "minute": 1,
+          "requests": 23.2,
+          "latencyMs": 44.9,
+          "gpuUtil": 78.7,
+          "reconcileMs": 174.6,
+          "errors": 0
+        },
+        {
+          "minute": 2,
+          "requests": 21.2,
+          "latencyMs": 42.5,
+          "gpuUtil": 77.5,
+          "reconcileMs": 174.1,
+          "errors": 0
+        },
+        {
+          "minute": 3,
+          "requests": 18.4,
+          "latencyMs": 41.0,
+          "gpuUtil": 75.4,
+          "reconcileMs": 168.7,
+          "errors": 0
+        },
+        {
+          "minute": 4,
+          "requests": 16.3,
+          "latencyMs": 41.0,
+          "gpuUtil": 73.4,
+          "reconcileMs": 159.4,
+          "errors": 0
+        },
+        {
+          "minute": 5,
+          "requests": 15.3,
+          "latencyMs": 41.4,
+          "gpuUtil": 72.1,
+          "reconcileMs": 147.7,
+          "errors": 0
+        },
+        {
+          "minute": 6,
+          "requests": 14.9,
+          "latencyMs": 40.9,
+          "gpuUtil": 71.6,
+          "reconcileMs": 135.6,
+          "errors": 0
+        },
+        {
+          "minute": 7,
+          "requests": 14.3,
+          "latencyMs": 38.3,
+          "gpuUtil": 71.5,
+          "reconcileMs": 125.0,
+          "errors": 0
+        },
+        {
+          "minute": 8,
+          "requests": 13.3,
+          "latencyMs": 33.9,
+          "gpuUtil": 70.7,
+          "reconcileMs": 117.8,
+          "errors": 1
+        },
+        {
+          "minute": 9,
+          "requests": 12.4,
+          "latencyMs": 29.2,
+          "gpuUtil": 68.8,
+          "reconcileMs": 115.0,
+          "errors": 0
+        },
+        {
+          "minute": 10,
+          "requests": 12.9,
+          "latencyMs": 26.4,
+          "gpuUtil": 65.5,
+          "reconcileMs": 117.2,
+          "errors": 0
+        },
+        {
+          "minute": 11,
+          "requests": 15.2,
+          "latencyMs": 26.8,
+          "gpuUtil": 61.2,
+          "reconcileMs": 124.0,
+          "errors": 0
+        },
+        {
+          "minute": 12,
+          "requests": 18.9,
+          "latencyMs": 30.5,
+          "gpuUtil": 57.0,
+          "reconcileMs": 134.3,
+          "errors": 0
+        },
+        {
+          "minute": 13,
+          "requests": 22.4,
+          "latencyMs": 35.9,
+          "gpuUtil": 54.0,
+          "reconcileMs": 146.4,
+          "errors": 0
+        },
+        {
+          "minute": 14,
+          "requests": 24.0,
+          "latencyMs": 40.9,
+          "gpuUtil": 52.9,
+          "reconcileMs": 158.2,
+          "errors": 0
+        },
+        {
+          "minute": 15,
+          "requests": 22.9,
+          "latencyMs": 43.7,
+          "gpuUtil": 53.6,
+          "reconcileMs": 167.9,
+          "errors": 0
+        },
+        {
+          "minute": 16,
+          "requests": 19.9,
+          "latencyMs": 44.1,
+          "gpuUtil": 55.7,
+          "reconcileMs": 173.7,
+          "errors": 1
+        },
+        {
+          "minute": 17,
+          "requests": 16.5,
+          "latencyMs": 43.0,
+          "gpuUtil": 58.1,
+          "reconcileMs": 174.8,
+          "errors": 0
+        },
+        {
+          "minute": 18,
+          "requests": 14.2,
+          "latencyMs": 42.0,
+          "gpuUtil": 60.0,
+          "reconcileMs": 170.9,
+          "errors": 3
+        },
+        {
+          "minute": 19,
+          "requests": 13.4,
+          "latencyMs": 42.4,
+          "gpuUtil": 60.9,
+          "reconcileMs": 162.8,
+          "errors": 0
+        },
+        {
+          "minute": 20,
+          "requests": 13.7,
+          "latencyMs": 43.7,
+          "gpuUtil": 61.3,
+          "reconcileMs": 151.7,
+          "errors": 0
+        },
+        {
+          "minute": 21,
+          "requests": 14.0,
+          "latencyMs": 44.9,
+          "gpuUtil": 61.8,
+          "reconcileMs": 139.5,
+          "errors": 0
+        },
+        {
+          "minute": 22,
+          "requests": 13.9,
+          "latencyMs": 44.1,
+          "gpuUtil": 63.1,
+          "reconcileMs": 128.2,
+          "errors": 0
+        },
+        {
+          "minute": 23,
+          "requests": 13.9,
+          "latencyMs": 40.7,
+          "gpuUtil": 65.8,
+          "reconcileMs": 119.7,
+          "errors": 0
+        },
+        {
+          "minute": 24,
+          "requests": 14.9,
+          "latencyMs": 35.4,
+          "gpuUtil": 69.7,
+          "reconcileMs": 115.4,
+          "errors": 1
+        }
+      ],
+      "1h": [
+        {
+          "minute": 0,
+          "requests": 23.2,
+          "latencyMs": 46.9,
+          "gpuUtil": 78.3,
+          "reconcileMs": 170.2,
+          "errors": 1
+        },
+        {
+          "minute": 1,
+          "requests": 23.2,
+          "latencyMs": 44.9,
+          "gpuUtil": 78.7,
+          "reconcileMs": 174.6,
+          "errors": 0
+        },
+        {
+          "minute": 2,
+          "requests": 21.2,
+          "latencyMs": 42.5,
+          "gpuUtil": 77.5,
+          "reconcileMs": 174.1,
+          "errors": 0
+        },
+        {
+          "minute": 3,
+          "requests": 18.4,
+          "latencyMs": 41.0,
+          "gpuUtil": 75.4,
+          "reconcileMs": 168.7,
+          "errors": 0
+        },
+        {
+          "minute": 4,
+          "requests": 16.3,
+          "latencyMs": 41.0,
+          "gpuUtil": 73.4,
+          "reconcileMs": 159.4,
+          "errors": 0
+        },
+        {
+          "minute": 5,
+          "requests": 15.3,
+          "latencyMs": 41.4,
+          "gpuUtil": 72.1,
+          "reconcileMs": 147.7,
+          "errors": 0
+        },
+        {
+          "minute": 6,
+          "requests": 14.9,
+          "latencyMs": 40.9,
+          "gpuUtil": 71.6,
+          "reconcileMs": 135.6,
+          "errors": 0
+        },
+        {
+          "minute": 7,
+          "requests": 14.3,
+          "latencyMs": 38.3,
+          "gpuUtil": 71.5,
+          "reconcileMs": 125.0,
+          "errors": 0
+        },
+        {
+          "minute": 8,
+          "requests": 13.3,
+          "latencyMs": 33.9,
+          "gpuUtil": 70.7,
+          "reconcileMs": 117.8,
+          "errors": 1
+        },
+        {
+          "minute": 9,
+          "requests": 12.4,
+          "latencyMs": 29.2,
+          "gpuUtil": 68.8,
+          "reconcileMs": 115.0,
+          "errors": 0
+        },
+        {
+          "minute": 10,
+          "requests": 12.9,
+          "latencyMs": 26.4,
+          "gpuUtil": 65.5,
+          "reconcileMs": 117.2,
+          "errors": 0
+        },
+        {
+          "minute": 11,
+          "requests": 15.2,
+          "latencyMs": 26.8,
+          "gpuUtil": 61.2,
+          "reconcileMs": 124.0,
+          "errors": 0
+        },
+        {
+          "minute": 12,
+          "requests": 18.9,
+          "latencyMs": 30.5,
+          "gpuUtil": 57.0,
+          "reconcileMs": 134.3,
+          "errors": 0
+        },
+        {
+          "minute": 13,
+          "requests": 22.4,
+          "latencyMs": 35.9,
+          "gpuUtil": 54.0,
+          "reconcileMs": 146.4,
+          "errors": 0
+        },
+        {
+          "minute": 14,
+          "requests": 24.0,
+          "latencyMs": 40.9,
+          "gpuUtil": 52.9,
+          "reconcileMs": 158.2,
+          "errors": 0
+        },
+        {
+          "minute": 15,
+          "requests": 22.9,
+          "latencyMs": 43.7,
+          "gpuUtil": 53.6,
+          "reconcileMs": 167.9,
+          "errors": 0
+        },
+        {
+          "minute": 16,
+          "requests": 19.9,
+          "latencyMs": 44.1,
+          "gpuUtil": 55.7,
+          "reconcileMs": 173.7,
+          "errors": 1
+        },
+        {
+          "minute": 17,
+          "requests": 16.5,
+          "latencyMs": 43.0,
+          "gpuUtil": 58.1,
+          "reconcileMs": 174.8,
+          "errors": 0
+        },
+        {
+          "minute": 18,
+          "requests": 14.2,
+          "latencyMs": 42.0,
+          "gpuUtil": 60.0,
+          "reconcileMs": 170.9,
+          "errors": 3
+        },
+        {
+          "minute": 19,
+          "requests": 13.4,
+          "latencyMs": 42.4,
+          "gpuUtil": 60.9,
+          "reconcileMs": 162.8,
+          "errors": 0
+        },
+        {
+          "minute": 20,
+          "requests": 13.7,
+          "latencyMs": 43.7,
+          "gpuUtil": 61.3,
+          "reconcileMs": 151.7,
+          "errors": 0
+        },
+        {
+          "minute": 21,
+          "requests": 14.0,
+          "latencyMs": 44.9,
+          "gpuUtil": 61.8,
+          "reconcileMs": 139.5,
+          "errors": 0
+        },
+        {
+          "minute": 22,
+          "requests": 13.9,
+          "latencyMs": 44.1,
+          "gpuUtil": 63.1,
+          "reconcileMs": 128.2,
+          "errors": 0
+        },
+        {
+          "minute": 23,
+          "requests": 13.9,
+          "latencyMs": 40.7,
+          "gpuUtil": 65.8,
+          "reconcileMs": 119.7,
+          "errors": 0
+        },
+        {
+          "minute": 24,
+          "requests": 14.9,
+          "latencyMs": 35.4,
+          "gpuUtil": 69.7,
+          "reconcileMs": 115.4,
+          "errors": 1
+        }
+      ],
+      "24h": [
+        {
+          "minute": 0,
+          "requests": 23.2,
+          "latencyMs": 46.9,
+          "gpuUtil": 78.3,
+          "reconcileMs": 170.2,
+          "errors": 1
+        },
+        {
+          "minute": 1,
+          "requests": 23.2,
+          "latencyMs": 44.9,
+          "gpuUtil": 78.7,
+          "reconcileMs": 174.6,
+          "errors": 0
+        },
+        {
+          "minute": 2,
+          "requests": 21.2,
+          "latencyMs": 42.5,
+          "gpuUtil": 77.5,
+          "reconcileMs": 174.1,
+          "errors": 0
+        },
+        {
+          "minute": 3,
+          "requests": 18.4,
+          "latencyMs": 41.0,
+          "gpuUtil": 75.4,
+          "reconcileMs": 168.7,
+          "errors": 0
+        },
+        {
+          "minute": 4,
+          "requests": 16.3,
+          "latencyMs": 41.0,
+          "gpuUtil": 73.4,
+          "reconcileMs": 159.4,
+          "errors": 0
+        },
+        {
+          "minute": 5,
+          "requests": 15.3,
+          "latencyMs": 41.4,
+          "gpuUtil": 72.1,
+          "reconcileMs": 147.7,
+          "errors": 0
+        },
+        {
+          "minute": 6,
+          "requests": 14.9,
+          "latencyMs": 40.9,
+          "gpuUtil": 71.6,
+          "reconcileMs": 135.6,
+          "errors": 0
+        },
+        {
+          "minute": 7,
+          "requests": 14.3,
+          "latencyMs": 38.3,
+          "gpuUtil": 71.5,
+          "reconcileMs": 125.0,
+          "errors": 0
+        },
+        {
+          "minute": 8,
+          "requests": 13.3,
+          "latencyMs": 33.9,
+          "gpuUtil": 70.7,
+          "reconcileMs": 117.8,
+          "errors": 1
+        },
+        {
+          "minute": 9,
+          "requests": 12.4,
+          "latencyMs": 29.2,
+          "gpuUtil": 68.8,
+          "reconcileMs": 115.0,
+          "errors": 0
+        },
+        {
+          "minute": 10,
+          "requests": 12.9,
+          "latencyMs": 26.4,
+          "gpuUtil": 65.5,
+          "reconcileMs": 117.2,
+          "errors": 0
+        },
+        {
+          "minute": 11,
+          "requests": 15.2,
+          "latencyMs": 26.8,
+          "gpuUtil": 61.2,
+          "reconcileMs": 124.0,
+          "errors": 0
+        },
+        {
+          "minute": 12,
+          "requests": 18.9,
+          "latencyMs": 30.5,
+          "gpuUtil": 57.0,
+          "reconcileMs": 134.3,
+          "errors": 0
+        },
+        {
+          "minute": 13,
+          "requests": 22.4,
+          "latencyMs": 35.9,
+          "gpuUtil": 54.0,
+          "reconcileMs": 146.4,
+          "errors": 0
+        },
+        {
+          "minute": 14,
+          "requests": 24.0,
+          "latencyMs": 40.9,
+          "gpuUtil": 52.9,
+          "reconcileMs": 158.2,
+          "errors": 0
+        },
+        {
+          "minute": 15,
+          "requests": 22.9,
+          "latencyMs": 43.7,
+          "gpuUtil": 53.6,
+          "reconcileMs": 167.9,
+          "errors": 0
+        },
+        {
+          "minute": 16,
+          "requests": 19.9,
+          "latencyMs": 44.1,
+          "gpuUtil": 55.7,
+          "reconcileMs": 173.7,
+          "errors": 1
+        },
+        {
+          "minute": 17,
+          "requests": 16.5,
+          "latencyMs": 43.0,
+          "gpuUtil": 58.1,
+          "reconcileMs": 174.8,
+          "errors": 0
+        },
+        {
+          "minute": 18,
+          "requests": 14.2,
+          "latencyMs": 42.0,
+          "gpuUtil": 60.0,
+          "reconcileMs": 170.9,
+          "errors": 3
+        },
+        {
+          "minute": 19,
+          "requests": 13.4,
+          "latencyMs": 42.4,
+          "gpuUtil": 60.9,
+          "reconcileMs": 162.8,
+          "errors": 0
+        },
+        {
+          "minute": 20,
+          "requests": 13.7,
+          "latencyMs": 43.7,
+          "gpuUtil": 61.3,
+          "reconcileMs": 151.7,
+          "errors": 0
+        },
+        {
+          "minute": 21,
+          "requests": 14.0,
+          "latencyMs": 44.9,
+          "gpuUtil": 61.8,
+          "reconcileMs": 139.5,
+          "errors": 0
+        },
+        {
+          "minute": 22,
+          "requests": 13.9,
+          "latencyMs": 44.1,
+          "gpuUtil": 63.1,
+          "reconcileMs": 128.2,
+          "errors": 0
+        },
+        {
+          "minute": 23,
+          "requests": 13.9,
+          "latencyMs": 40.7,
+          "gpuUtil": 65.8,
+          "reconcileMs": 119.7,
+          "errors": 0
+        },
+        {
+          "minute": 24,
+          "requests": 14.9,
+          "latencyMs": 35.4,
+          "gpuUtil": 69.7,
+          "reconcileMs": 115.4,
+          "errors": 1
+        }
+      ]
+    },
+    "us-east": {
+      "15m": [
+        {
+          "minute": 0,
+          "requests": 17.5,
+          "latencyMs": 43.1,
+          "gpuUtil": 79.0,
+          "reconcileMs": 172.3,
+          "errors": 1
+        },
+        {
+          "minute": 1,
+          "requests": 15.3,
+          "latencyMs": 42.1,
+          "gpuUtil": 76.9,
+          "reconcileMs": 165.0,
+          "errors": 0
+        },
+        {
+          "minute": 2,
+          "requests": 11.4,
+          "latencyMs": 42.3,
+          "gpuUtil": 73.3,
+          "reconcileMs": 154.5,
+          "errors": 0
+        },
+        {
+          "minute": 3,
+          "requests": 7.7,
+          "latencyMs": 43.6,
+          "gpuUtil": 69.0,
+          "reconcileMs": 142.4,
+          "errors": 0
+        },
+        {
+          "minute": 4,
+          "requests": 5.7,
+          "latencyMs": 44.8,
+          "gpuUtil": 65.2,
+          "reconcileMs": 130.7,
+          "errors": 0
+        },
+        {
+          "minute": 5,
+          "requests": 5.8,
+          "latencyMs": 44.1,
+          "gpuUtil": 62.5,
+          "reconcileMs": 121.3,
+          "errors": 0
+        },
+        {
+          "minute": 6,
+          "requests": 7.3,
+          "latencyMs": 40.9,
+          "gpuUtil": 61.3,
+          "reconcileMs": 116.0,
+          "errors": 0
+        },
+        {
+          "minute": 7,
+          "requests": 9.0,
+          "latencyMs": 35.5,
+          "gpuUtil": 60.9,
+          "reconcileMs": 115.4,
+          "errors": 0
+        },
+        {
+          "minute": 8,
+          "requests": 10.1,
+          "latencyMs": 30.1,
+          "gpuUtil": 60.6,
+          "reconcileMs": 119.7,
+          "errors": 1
+        },
+        {
+          "minute": 9,
+          "requests": 10.7,
+          "latencyMs": 26.7,
+          "gpuUtil": 59.6,
+          "reconcileMs": 128.2,
+          "errors": 0
+        },
+        {
+          "minute": 10,
+          "requests": 11.6,
+          "latencyMs": 26.6,
+          "gpuUtil": 57.8,
+          "reconcileMs": 139.5,
+          "errors": 0
+        },
+        {
+          "minute": 11,
+          "requests": 13.4,
+          "latencyMs": 29.7,
+          "gpuUtil": 55.5,
+          "reconcileMs": 151.7,
+          "errors": 0
+        },
+        {
+          "minute": 12,
+          "requests": 15.6,
+          "latencyMs": 34.3,
+          "gpuUtil": 53.6,
+          "reconcileMs": 162.8,
+          "errors": 0
+        },
+        {
+          "minute": 13,
+          "requests": 16.9,
+          "latencyMs": 38.3,
+          "gpuUtil": 53.1,
+          "reconcileMs": 171.0,
+          "errors": 0
+        },
+        {
+          "minute": 14,
+          "requests": 16.2,
+          "latencyMs": 40.4,
+          "gpuUtil": 54.4,
+          "reconcileMs": 174.8,
+          "errors": 0
+        },
+        {
+          "minute": 15,
+          "requests": 13.3,
+          "latencyMs": 40.7,
+          "gpuUtil": 57.6,
+          "reconcileMs": 173.7,
+          "errors": 0
+        },
+        {
+          "minute": 16,
+          "requests": 9.2,
+          "latencyMs": 40.3,
+          "gpuUtil": 61.9,
+          "reconcileMs": 167.8,
+          "errors": 1
+        },
+        {
+          "minute": 17,
+          "requests": 5.8,
+          "latencyMs": 40.8,
+          "gpuUtil": 66.1,
+          "reconcileMs": 158.2,
+          "errors": 0
+        },
+        {
+          "minute": 18,
+          "requests": 4.6,
+          "latencyMs": 42.8,
+          "gpuUtil": 69.4,
+          "reconcileMs": 146.3,
+          "errors": 3
+        },
+        {
+          "minute": 19,
+          "requests": 5.7,
+          "latencyMs": 45.6,
+          "gpuUtil": 71.2,
+          "reconcileMs": 134.3,
+          "errors": 0
+        },
+        {
+          "minute": 20,
+          "requests": 8.2,
+          "latencyMs": 47.5,
+          "gpuUtil": 71.8,
+          "reconcileMs": 124.0,
+          "errors": 0
+        },
+        {
+          "minute": 21,
+          "requests": 10.7,
+          "latencyMs": 46.9,
+          "gpuUtil": 72.0,
+          "reconcileMs": 117.2,
+          "errors": 0
+        },
+        {
+          "minute": 22,
+          "requests": 12.1,
+          "latencyMs": 43.2,
+          "gpuUtil": 72.4,
+          "reconcileMs": 115.0,
+          "errors": 0
+        },
+        {
+          "minute": 23,
+          "requests": 12.7,
+          "latencyMs": 37.4,
+          "gpuUtil": 73.6,
+          "reconcileMs": 117.8,
+          "errors": 0
+        },
+        {
+          "minute": 24,
+          "requests": 13.2,
+          "latencyMs": 31.7,
+          "gpuUtil": 75.6,
+          "reconcileMs": 125.1,
+          "errors": 1
+        }
+      ],
+      "1h": [
+        {
+          "minute": 0,
+          "requests": 17.5,
+          "latencyMs": 43.1,
+          "gpuUtil": 79.0,
+          "reconcileMs": 172.3,
+          "errors": 1
+        },
+        {
+          "minute": 1,
+          "requests": 15.3,
+          "latencyMs": 42.1,
+          "gpuUtil": 76.9,
+          "reconcileMs": 165.0,
+          "errors": 0
+        },
+        {
+          "minute": 2,
+          "requests": 11.4,
+          "latencyMs": 42.3,
+          "gpuUtil": 73.3,
+          "reconcileMs": 154.5,
+          "errors": 0
+        },
+        {
+          "minute": 3,
+          "requests": 7.7,
+          "latencyMs": 43.6,
+          "gpuUtil": 69.0,
+          "reconcileMs": 142.4,
+          "errors": 0
+        },
+        {
+          "minute": 4,
+          "requests": 5.7,
+          "latencyMs": 44.8,
+          "gpuUtil": 65.2,
+          "reconcileMs": 130.7,
+          "errors": 0
+        },
+        {
+          "minute": 5,
+          "requests": 5.8,
+          "latencyMs": 44.1,
+          "gpuUtil": 62.5,
+          "reconcileMs": 121.3,
+          "errors": 0
+        },
+        {
+          "minute": 6,
+          "requests": 7.3,
+          "latencyMs": 40.9,
+          "gpuUtil": 61.3,
+          "reconcileMs": 116.0,
+          "errors": 0
+        },
+        {
+          "minute": 7,
+          "requests": 9.0,
+          "latencyMs": 35.5,
+          "gpuUtil": 60.9,
+          "reconcileMs": 115.4,
+          "errors": 0
+        },
+        {
+          "minute": 8,
+          "requests": 10.1,
+          "latencyMs": 30.1,
+          "gpuUtil": 60.6,
+          "reconcileMs": 119.7,
+          "errors": 1
+        },
+        {
+          "minute": 9,
+          "requests": 10.7,
+          "latencyMs": 26.7,
+          "gpuUtil": 59.6,
+          "reconcileMs": 128.2,
+          "errors": 0
+        },
+        {
+          "minute": 10,
+          "requests": 11.6,
+          "latencyMs": 26.6,
+          "gpuUtil": 57.8,
+          "reconcileMs": 139.5,
+          "errors": 0
+        },
+        {
+          "minute": 11,
+          "requests": 13.4,
+          "latencyMs": 29.7,
+          "gpuUtil": 55.5,
+          "reconcileMs": 151.7,
+          "errors": 0
+        },
+        {
+          "minute": 12,
+          "requests": 15.6,
+          "latencyMs": 34.3,
+          "gpuUtil": 53.6,
+          "reconcileMs": 162.8,
+          "errors": 0
+        },
+        {
+          "minute": 13,
+          "requests": 16.9,
+          "latencyMs": 38.3,
+          "gpuUtil": 53.1,
+          "reconcileMs": 171.0,
+          "errors": 0
+        },
+        {
+          "minute": 14,
+          "requests": 16.2,
+          "latencyMs": 40.4,
+          "gpuUtil": 54.4,
+          "reconcileMs": 174.8,
+          "errors": 0
+        },
+        {
+          "minute": 15,
+          "requests": 13.3,
+          "latencyMs": 40.7,
+          "gpuUtil": 57.6,
+          "reconcileMs": 173.7,
+          "errors": 0
+        },
+        {
+          "minute": 16,
+          "requests": 9.2,
+          "latencyMs": 40.3,
+          "gpuUtil": 61.9,
+          "reconcileMs": 167.8,
+          "errors": 1
+        },
+        {
+          "minute": 17,
+          "requests": 5.8,
+          "latencyMs": 40.8,
+          "gpuUtil": 66.1,
+          "reconcileMs": 158.2,
+          "errors": 0
+        },
+        {
+          "minute": 18,
+          "requests": 4.6,
+          "latencyMs": 42.8,
+          "gpuUtil": 69.4,
+          "reconcileMs": 146.3,
+          "errors": 3
+        },
+        {
+          "minute": 19,
+          "requests": 5.7,
+          "latencyMs": 45.6,
+          "gpuUtil": 71.2,
+          "reconcileMs": 134.3,
+          "errors": 0
+        },
+        {
+          "minute": 20,
+          "requests": 8.2,
+          "latencyMs": 47.5,
+          "gpuUtil": 71.8,
+          "reconcileMs": 124.0,
+          "errors": 0
+        },
+        {
+          "minute": 21,
+          "requests": 10.7,
+          "latencyMs": 46.9,
+          "gpuUtil": 72.0,
+          "reconcileMs": 117.2,
+          "errors": 0
+        },
+        {
+          "minute": 22,
+          "requests": 12.1,
+          "latencyMs": 43.2,
+          "gpuUtil": 72.4,
+          "reconcileMs": 115.0,
+          "errors": 0
+        },
+        {
+          "minute": 23,
+          "requests": 12.7,
+          "latencyMs": 37.4,
+          "gpuUtil": 73.6,
+          "reconcileMs": 117.8,
+          "errors": 0
+        },
+        {
+          "minute": 24,
+          "requests": 13.2,
+          "latencyMs": 31.7,
+          "gpuUtil": 75.6,
+          "reconcileMs": 125.1,
+          "errors": 1
+        }
+      ],
+      "24h": [
+        {
+          "minute": 0,
+          "requests": 17.5,
+          "latencyMs": 43.1,
+          "gpuUtil": 79.0,
+          "reconcileMs": 172.3,
+          "errors": 1
+        },
+        {
+          "minute": 1,
+          "requests": 15.3,
+          "latencyMs": 42.1,
+          "gpuUtil": 76.9,
+          "reconcileMs": 165.0,
+          "errors": 0
+        },
+        {
+          "minute": 2,
+          "requests": 11.4,
+          "latencyMs": 42.3,
+          "gpuUtil": 73.3,
+          "reconcileMs": 154.5,
+          "errors": 0
+        },
+        {
+          "minute": 3,
+          "requests": 7.7,
+          "latencyMs": 43.6,
+          "gpuUtil": 69.0,
+          "reconcileMs": 142.4,
+          "errors": 0
+        },
+        {
+          "minute": 4,
+          "requests": 5.7,
+          "latencyMs": 44.8,
+          "gpuUtil": 65.2,
+          "reconcileMs": 130.7,
+          "errors": 0
+        },
+        {
+          "minute": 5,
+          "requests": 5.8,
+          "latencyMs": 44.1,
+          "gpuUtil": 62.5,
+          "reconcileMs": 121.3,
+          "errors": 0
+        },
+        {
+          "minute": 6,
+          "requests": 7.3,
+          "latencyMs": 40.9,
+          "gpuUtil": 61.3,
+          "reconcileMs": 116.0,
+          "errors": 0
+        },
+        {
+          "minute": 7,
+          "requests": 9.0,
+          "latencyMs": 35.5,
+          "gpuUtil": 60.9,
+          "reconcileMs": 115.4,
+          "errors": 0
+        },
+        {
+          "minute": 8,
+          "requests": 10.1,
+          "latencyMs": 30.1,
+          "gpuUtil": 60.6,
+          "reconcileMs": 119.7,
+          "errors": 1
+        },
+        {
+          "minute": 9,
+          "requests": 10.7,
+          "latencyMs": 26.7,
+          "gpuUtil": 59.6,
+          "reconcileMs": 128.2,
+          "errors": 0
+        },
+        {
+          "minute": 10,
+          "requests": 11.6,
+          "latencyMs": 26.6,
+          "gpuUtil": 57.8,
+          "reconcileMs": 139.5,
+          "errors": 0
+        },
+        {
+          "minute": 11,
+          "requests": 13.4,
+          "latencyMs": 29.7,
+          "gpuUtil": 55.5,
+          "reconcileMs": 151.7,
+          "errors": 0
+        },
+        {
+          "minute": 12,
+          "requests": 15.6,
+          "latencyMs": 34.3,
+          "gpuUtil": 53.6,
+          "reconcileMs": 162.8,
+          "errors": 0
+        },
+        {
+          "minute": 13,
+          "requests": 16.9,
+          "latencyMs": 38.3,
+          "gpuUtil": 53.1,
+          "reconcileMs": 171.0,
+          "errors": 0
+        },
+        {
+          "minute": 14,
+          "requests": 16.2,
+          "latencyMs": 40.4,
+          "gpuUtil": 54.4,
+          "reconcileMs": 174.8,
+          "errors": 0
+        },
+        {
+          "minute": 15,
+          "requests": 13.3,
+          "latencyMs": 40.7,
+          "gpuUtil": 57.6,
+          "reconcileMs": 173.7,
+          "errors": 0
+        },
+        {
+          "minute": 16,
+          "requests": 9.2,
+          "latencyMs": 40.3,
+          "gpuUtil": 61.9,
+          "reconcileMs": 167.8,
+          "errors": 1
+        },
+        {
+          "minute": 17,
+          "requests": 5.8,
+          "latencyMs": 40.8,
+          "gpuUtil": 66.1,
+          "reconcileMs": 158.2,
+          "errors": 0
+        },
+        {
+          "minute": 18,
+          "requests": 4.6,
+          "latencyMs": 42.8,
+          "gpuUtil": 69.4,
+          "reconcileMs": 146.3,
+          "errors": 3
+        },
+        {
+          "minute": 19,
+          "requests": 5.7,
+          "latencyMs": 45.6,
+          "gpuUtil": 71.2,
+          "reconcileMs": 134.3,
+          "errors": 0
+        },
+        {
+          "minute": 20,
+          "requests": 8.2,
+          "latencyMs": 47.5,
+          "gpuUtil": 71.8,
+          "reconcileMs": 124.0,
+          "errors": 0
+        },
+        {
+          "minute": 21,
+          "requests": 10.7,
+          "latencyMs": 46.9,
+          "gpuUtil": 72.0,
+          "reconcileMs": 117.2,
+          "errors": 0
+        },
+        {
+          "minute": 22,
+          "requests": 12.1,
+          "latencyMs": 43.2,
+          "gpuUtil": 72.4,
+          "reconcileMs": 115.0,
+          "errors": 0
+        },
+        {
+          "minute": 23,
+          "requests": 12.7,
+          "latencyMs": 37.4,
+          "gpuUtil": 73.6,
+          "reconcileMs": 117.8,
+          "errors": 0
+        },
+        {
+          "minute": 24,
+          "requests": 13.2,
+          "latencyMs": 31.7,
+          "gpuUtil": 75.6,
+          "reconcileMs": 125.1,
+          "errors": 1
+        }
+      ]
+    }
+  },
+  "providers": [
+    {
+      "name": "Kubernetes",
+      "description": "Container workload lifecycle",
+      "status": "Simulated"
+    },
+    {
+      "name": "KubeVirt",
+      "description": "Virtual machine lifecycle",
+      "status": "Simulated"
+    },
+    {
+      "name": "Networking",
+      "description": "Service and DNS diagnostics",
+      "status": "Simulated"
+    },
+    {
+      "name": "Storage",
+      "description": "Volume request workflow",
+      "status": "Simulated"
+    },
+    {
+      "name": "Bare metal",
+      "description": "Machine provisioning adapter",
+      "status": "Planned"
+    },
+    {
+      "name": "GPU compute",
+      "description": "Device allocation adapter",
+      "status": "Planned"
+    }
+  ],
+  "events": [
+    {
+      "time": "15:59:42",
+      "level": "warning",
+      "title": "Node health degraded",
+      "detail": "node-04 reported a simulated high-temperature condition.",
+      "region": "us-west"
+    },
+    {
+      "time": "15:58:18",
+      "level": "info",
+      "title": "Environment ready",
+      "detail": "run-2401 reached readiness after provider observation.",
+      "region": "us-east"
+    },
+    {
+      "time": "15:57:03",
+      "level": "error",
+      "title": "Storage readiness failed",
+      "detail": "run-2404 exhausted retries after a DNS lookup timeout.",
+      "region": "us-west"
+    },
+    {
+      "time": "15:55:36",
+      "level": "info",
+      "title": "Approval requested",
+      "detail": "A resize request is waiting for a human decision.",
+      "region": "us-east"
+    },
+    {
+      "time": "15:54:12",
+      "level": "info",
+      "title": "Sandbox reclaimed",
+      "detail": "TTL cleanup completed for an expired test environment.",
+      "region": "us-west"
+    }
+  ]
+}
