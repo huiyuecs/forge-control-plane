@@ -36,10 +36,18 @@ type Step struct {
 	Name  string `json:"name"`
 	State string `json:"state"`
 }
+type ResourceRef struct {
+	Kind      string `json:"kind"`
+	Name      string `json:"name"`
+	Namespace string `json:"namespace"`
+}
+
 type Request struct {
-	ID        string `json:"id"`
-	Spec      Spec   `json:"spec"`
-	State     string `json:"state"`
-	Steps     []Step `json:"steps"`
-	Simulated bool   `json:"simulated"`
+	ID        string        `json:"id"`
+	Spec      Spec          `json:"spec"`
+	State     string        `json:"state"`
+	Steps     []Step        `json:"steps"`
+	Simulated bool          `json:"simulated"`
+	Message   string        `json:"message,omitempty"`
+	Resources []ResourceRef `json:"resources,omitempty"`
 }

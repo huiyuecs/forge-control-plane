@@ -1,4 +1,4 @@
-// Package provider defines the integration seam; no live cluster clients are installed.
+// Package provider defines the simulator seam; live adapters reside in internal/cluster.
 package provider
 
 import (

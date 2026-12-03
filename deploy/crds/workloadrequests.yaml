@@ -1,4 +1,4 @@
-# Design starter only: no Kubernetes reconciliation controller is wired yet.
+# Durable lifecycle records for the namespace-scoped Kubernetes adapter.
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
@@ -37,6 +37,17 @@ spec:
             status:
               type: object
               properties:
+                approved: {type: boolean}
+                message: {type: string}
+                resources:
+                  type: array
+                  items:
+                    type: object
+                    required: [kind, name, namespace]
+                    properties:
+                      kind: {type: string}
+                      name: {type: string}
+                      namespace: {type: string}
                 phase: {type: string}
                 observedGeneration: {type: integer, format: int64}
                 conditions:
