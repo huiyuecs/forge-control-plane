@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "cluster": {"type": "kind", "name": "forge-dev", "kubernetes_version": "v1.34.0", "platform": "Docker Desktop Linux/arm64", "nodes": 1},
+  "kubernetes_container": {
+    "real_cluster_verified": true,
+    "checks": ["HTTP resource application", "CRD persistence", "idempotent replay after repository reconstruction", "approval before creation", "Deployment and ClusterIP Service creation", "one ready replica", "actual status query", "owned-resource deletion", "absence verification", "deleted tombstone replay"],
+    "browser_flow_verified": true,
+    "test": "TestLiveKubernetesLifecycle"
+  },
+  "kubevirt_vm": {"adapter_implemented": true, "fake_client_tests_passed": true, "real_vm_boot_verified": false, "reason": "KubeVirt is not installed in the local kind cluster; compatible virtualization environment required"},
+  "permissions": {"namespace": "forge-workloads", "create_deployment_in_test_namespace": "allowed", "delete_deployment_in_default_namespace": "denied"},
+  "public_dashboard": "Static simulation only; no cluster credentials or provisioning endpoint are deployed publicly"
+}

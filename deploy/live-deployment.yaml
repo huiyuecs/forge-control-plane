@@ -1,0 +1,45 @@
+# Optional in-cluster single-writer service. Keep it private; no tenant authentication yet.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forge-control-plane
+  namespace: forge-workloads
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: forge-live-control-plane}
+  template:
+    metadata:
+      labels: {app: forge-live-control-plane}
+    spec:
+      serviceAccountName: forge-control-plane
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: api
+          image: forge-control-plane:dev
+          args: ['-mode', kubernetes, '-addr', '0.0.0.0:8080', '-namespace', forge-workloads]
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: '1', memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forge-live-control-plane
+  namespace: forge-workloads
+spec:
+  type: ClusterIP
+  selector: {app: forge-live-control-plane}
+  ports: [{name: http, port: 8080, targetPort: http}]

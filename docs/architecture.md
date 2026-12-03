@@ -14,13 +14,13 @@ Provide a consistent interface for humans, agents, and partners to request infra
 
 ## Implemented scaffold
 
-The Go service implements a bounded in-memory simulator. All adapter results are labeled simulation. Request creation validates CPU, memory, TTL, resource name, region, and provider type. Idempotency is scoped to a single demo workspace: equal keys and equal canonical requests return the same operation; conflicting payloads return 409. Validation, idempotency lookup, and insertion are serialized under a mutex.
+The default Go mode implements a bounded in-memory simulator. A separate Kubernetes mode uses durable WorkloadRequest CRDs and real provider APIs; see [live cluster details](live-cluster.md). All adapter results are labeled simulation. Request creation validates CPU, memory, TTL, resource name, region, and provider type. Idempotency is scoped to a single demo workspace: equal keys and equal canonical requests return the same operation; conflicting payloads return 409. Validation, idempotency lookup, and insertion are serialized under a mutex.
 
 A new request starts in `PendingApproval`. Approval advances it to `Provisioning`. Explicit simulation steps move it through validation, capacity reservation, provider provisioning, and readiness checking, then to `Ready`. Only the pending operation can be approved. Each step is idempotent after completion. No background activity or real resource creation is implied.
 
 `/metrics` reports actual HTTP request and simulation-advance counters for this Go process. Synthetic historical dashboard charts are separate fixture data and are never exposed as measured API performance.
 
-The static public dashboard has no privileged API access. It can run browser-only simulations, which are ephemeral. Local `?backend=1` mode calls the Go simulator instead. A visible mode label distinguishes these sources. Authentication is not implemented; the API listens on loopback by default. Do not expose the simulator API as a production provisioning service.
+The static public dashboard has no privileged API access. It can run browser-only simulations, which are ephemeral. Local `?backend=1` mode calls the Go simulator instead. A visible mode label distinguishes these sources. Live mode displays an explicit namespace/mode warning and keeps synthetic charts separate from actual requests. Authentication is not implemented; the API listens on loopback by default. Do not expose the simulator API as a production provisioning service.
 
 ## Production evolution
 
@@ -28,7 +28,7 @@ Use `WorkloadRequest` custom resources as desired-state records and Kubernetes s
 
 A controller should reconcile repeatedly using deterministic child names, ownership references, generation checks, bounded exponential backoff, and finalizers for external cleanup. Reconciliation must tolerate duplicate delivery and process restarts. Do not promise exactly-once side effects across a database and provider API.
 
-Start with Kubernetes Deployment/Service/PVC and KubeVirt VirtualMachine adapters. Preserve differences in readiness and lifecycle behind a capability-aware interface. Use PostgreSQL later for durable audit/query history, without making it a competing source of desired resource state.
+Deployment/Service and VirtualMachine adapters are now implemented; real container readiness/deletion is integration-tested. PVC support and real VM runtime verification remain future work. Preserve differences in readiness and lifecycle behind a capability-aware interface. Use PostgreSQL later for durable audit/query history, without making it a competing source of desired resource state.
 
 Add tenant-scoped identity, RBAC, quotas, network policy, secret management, durable approvals, audit retention, and controller leader election before any shared infrastructure deployment. Fake-client tests do not replace integration tests against a real cluster and KubeVirt runtime.
 
@@ -42,3 +42,7 @@ Add tenant-scoped identity, RBAC, quotas, network policy, secret management, dur
 - Delete/reconcile races and retryable finalizer cleanup.
 
 References: [Kubernetes controllers](https://kubernetes.io/docs/concepts/architecture/controller/), [KubeVirt run strategies](https://kubevirt.io/user-guide/compute/run_strategies/).
+
+## Delivered live adapter boundaries
+
+The current live path is request-driven, not an autonomous controller. Approve persists intent; advance ensures child resources; individual GET refreshes actual state; DELETE persists deletion intent and removes only resources with matching ownership/UID. Use one API writer until distributed create/delete coordination is added. Requests and idempotency tombstones survive process restarts. See `docs/live-cluster.md` for verified behavior and remaining limits.

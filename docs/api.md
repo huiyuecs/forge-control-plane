@@ -1,16 +1,18 @@
 # API contract
 
-All endpoints below run locally in simulation mode. There is one demo workspace and no tenant authentication. State is process-local and ephemeral.
+The API defaults to a single-workspace simulator. With `-mode kubernetes`, request records are durable namespace-scoped CRDs and resource operations use the configured cluster. There is no tenant authentication; keep this service private. See [live-cluster setup](live-cluster.md).
 
 - `GET /healthz`: process liveness.
-- `GET /readyz`: simulator readiness, not cluster readiness.
+- `GET /readyz`: simulator readiness, or WorkloadRequest API access in Kubernetes mode.
 - `GET /api/v1/snapshot`: synthetic infrastructure/metric snapshot.
-- `GET /api/v1/providers`: adapter capability and implementation status.
+- `GET /api/v1/config`: execution mode, live namespace, and cluster region.
+- `GET /api/v1/providers`: runtime adapter capabilities (including KubeVirt API availability).
 - `GET /api/v1/requests`: newest simulated requests first.
 - `POST /api/v1/requests`: validate a request and create a pending operation; requires `Idempotency-Key`.
-- `GET /api/v1/requests/{id}`: inspect operation state and steps.
+- `GET /api/v1/requests/{id}`: inspect state; live mode refreshes readiness/deletion status.
+- `DELETE /api/v1/requests/{id}`: cancel/delete a request; live mode deletes owned provider resources and waits for absence.
 - `POST /api/v1/requests/{id}/approve`: approve the demo operation.
-- `POST /api/v1/requests/{id}/advance`: execute the next simulated step.
+- `POST /api/v1/requests/{id}/advance`: execute the next simulated step, or ensure/observe live resources after approval.
 - `GET /metrics`: Prometheus text format for actual process HTTP/simulation counters.
 
 Creation body:
@@ -22,3 +24,5 @@ Creation body:
 `kind` is `container` or `vm`; region is `us-west` or `us-east`. CPU must be 1–64, memory 1–512 GiB, TTL 5–1440 minutes. Names use lowercase letters, digits, and internal hyphens, up to 63 characters. Fields are required; unknown fields and trailing JSON are rejected. Bodies are limited to 16 KiB. Idempotency keys contain 1–128 printable ASCII characters.
 
 First creation returns 202. Equal replay returns 200 with the same ID. Conflicting replay returns 409. Invalid input returns 400 (oversized body: 413), missing resource returns 404, invalid state transition returns 409. Errors use `{"error":"message"}`. The simulator caps stored requests at 1,000 to bound memory; a new request after the limit returns 503.
+
+Live mode serves one configured region. Provider/API unavailability returns 503. Deletion returns 202 while pending and 200 after resources disappear; Deleted records remain idempotency tombstones. The public dashboard remains browser-only. Simulation TTL and live TTL are currently descriptive; no background expiry controller runs.

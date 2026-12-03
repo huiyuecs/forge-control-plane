@@ -6,16 +6,17 @@
 - Go HTTP API with typed validation, serialized idempotency, an approval transition, simulated provider steps, and health/process metrics.
 - Deterministic fixture snapshot, static export, and boundary tests.
 
-## Next: real container lifecycle
+## Delivered: real container lifecycle
 
-- Generated Kubernetes client and structural CRD validation.
-- A durable WorkloadRequest controller creating Deployment, Service, and optional PVC resources.
-- Status conditions, observedGeneration, ownership and garbage collection.
-- Real-cluster integration tests for retries, restart recovery, readiness, and cleanup.
+- Official client-go typed/dynamic clients and structural CRD validation.
+- Durable WorkloadRequest records and on-demand Deployment/Service lifecycle.
+- Observed generation, resource UID ownership, safe deletion, status conflicts, and idempotency tombstones.
+- Real kind integration covering request replay after repository restart, readiness, deletion, and isolated cleanup.
+- Next: autonomous reconciliation, PVCs, TTL cleanup, and multi-writer leases.
 
 ## Then: virtual machines and typed agent tools
 
-- KubeVirt VirtualMachine lifecycle and provider-specific diagnostics.
+- KubeVirt VirtualMachine lifecycle adapter is implemented and fake-client tested. Real boot/deletion validation remains pending on compatible infrastructure.
 - Check virtualization support in the integration environment before claiming VM execution.
 - Forge agent tools consume the same API; the model never receives unrestricted cluster credentials.
 

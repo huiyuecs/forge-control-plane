@@ -4,9 +4,11 @@ An independent infrastructure control-plane project for humans, AI agents, and p
 
 [Open the public dashboard](https://forge-control-plane-huiyuecs.goforreal-1179.chatgpt.site) · [Architecture](docs/architecture.md) · [API contract](docs/api.md)
 
-**Current implementation: simulation.** The dashboard uses deterministic synthetic data. The Go API implements validation, idempotency, approval, and stepwise simulated provisioning. Kubernetes, KubeVirt, networking, storage, bare-metal, and GPU integrations are architectural extension points, not live connections. No model credentials, cloud account, or GPU are required.
+**Current implementation: simulation plus real Kubernetes lifecycle.** The public dashboard uses synthetic data. Local Go mode can persist resource requests in Kubernetes, create Deployments/Services, observe readiness, and delete owned resources. This container lifecycle is verified on a real kind cluster. A KubeVirt VM adapter is implemented and fake-client tested; real VM boot requires a compatible KubeVirt environment and has not yet been verified. No model API is involved.
 
 ## Run
+
+For the real cluster setup and lifecycle, see [the live-cluster guide](docs/live-cluster.md). The simulation remains the default.
 
 ```bash
 go run ./cmd/forge-control-plane
@@ -25,7 +27,7 @@ The overview includes node readiness, modeled GPU utilization/capacity, workload
 
 Export a browser-only deployment using `python3 scripts/export_demo.py --output dist`. The exporter copies only five static files and disables the Go API mode for the public site. No runtime or model credentials are needed.
 
-Validation includes the Go race detector, concurrent duplicate-request tests, conflicting payloads, approval boundaries, bounded request bodies/store capacity, defensive copies, cross-origin mutation rejection, frontend state transitions, scope aggregation, and fixture consistency. The public browser simulation and the local Go-backed flow were also checked interactively. Docker and Kubernetes manifests are starter configurations; real cluster deployment has not been verified.
+Validation includes the Go race detector, concurrent duplicate-request tests, conflicting payloads, approval boundaries, bounded request bodies/store capacity, defensive copies, cross-origin mutation rejection, frontend state transitions, scope aggregation, and fixture consistency. The public browser simulation and the local Go-backed flow were also checked interactively. The real container lifecycle is covered by an opt-in kind integration test. Docker/in-cluster API deployment manifests are provided; building and deploying the API container itself is not part of that verified run.
 
 ## Architecture
 
@@ -38,7 +40,8 @@ See [the design](docs/architecture.md), [API contract](docs/api.md), and [the im
 - `cmd/forge-control-plane`: Go HTTP service entry point.
 - `internal/domain`: typed requests, states, and workflow steps.
 - `internal/provider`: provider interface and explicit simulation adapter.
-- `internal/store`: concurrency-safe in-memory workflow store.
+- `internal/store`: repository contract and concurrency-safe simulation store.
+- `internal/cluster`: client-go adapters, durable WorkloadRequest records, Kubernetes and KubeVirt resource lifecycle.
 - `internal/api`: REST handlers, health checks, and process metrics.
 - `internal/demo`: canonical synthetic infrastructure snapshot.
 - `web`: dependency-free dashboard and static export assets.
