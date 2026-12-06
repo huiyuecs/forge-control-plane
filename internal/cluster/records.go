@@ -96,10 +96,10 @@ func record(obj *unstructured.Unstructured) domain.Request {
 	if approved || r.State == "Provisioning" || r.State == "Ready" {
 		r.Steps[0].State = "Completed"
 	}
-	if len(r.Resources) > 0 {
+	if len(r.Resources) > 0 || r.ReadyAt != nil {
 		r.Steps[1].State = "Completed"
 	}
-	if r.State == "Ready" {
+	if r.ReadyAt != nil || r.State == "Ready" {
 		r.Steps[2].State = "Completed"
 	}
 	return r
@@ -271,6 +271,9 @@ func (r *Repository) Transition(ctx context.Context, id, action string) (domain.
 		return domain.Request{}, err
 	}
 	item := record(obj)
+	if !r.now().Before(item.ExpiresAt) {
+		return item, store.ErrConflict
+	}
 	switch action {
 	case "approve":
 		if item.State == "PendingApproval" {

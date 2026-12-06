@@ -55,7 +55,7 @@ func TestControllerProvisionsWithoutReadOrAdvanceAndExpires(t *testing.T) {
 	waitFor(func() bool { obj, _ := r.load(ctx, item.ID); return record(obj).State == "Deleted" })
 	obj, _ = r.load(ctx, item.ID)
 	saved := record(obj)
-	if saved.DeletedAt == nil || saved.ApprovedAt == nil || len(saved.Events) < 3 {
+	if saved.DeletedAt == nil || saved.ApprovedAt == nil || len(saved.Events) < 3 || saved.Steps[2].State != "Completed" {
 		t.Fatal(saved)
 	}
 	deps, _ := client.AppsV1().Deployments(r.options.Namespace).List(ctx, metav1.ListOptions{})
@@ -99,5 +99,22 @@ func TestControllerRetriesPartialCreation(t *testing.T) {
 	deps, _ := client.AppsV1().Deployments(r.options.Namespace).List(ctx, metav1.ListOptions{})
 	if len(deps.Items) != 1 {
 		t.Fatal("duplicate provider creation")
+	}
+}
+
+func TestExpiredIntentCannotBeApprovedOrAdvanced(t *testing.T) {
+	r, client, _ := setup()
+	ctx := context.Background()
+	item, _, err := r.CreateRequest(ctx, "expired", spec("container"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.now = func() time.Time { return time.Now().Add(10 * time.Minute) }
+	if _, err := r.Transition(ctx, item.ID, "approve"); !errors.Is(err, store.ErrConflict) {
+		t.Fatal("expired request approved", err)
+	}
+	deps, _ := client.AppsV1().Deployments(r.options.Namespace).List(ctx, metav1.ListOptions{})
+	if len(deps.Items) != 0 {
+		t.Fatal("expired intent created resources")
 	}
 }
