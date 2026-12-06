@@ -23,14 +23,18 @@ var VMIs = schema.GroupVersionResource{Group: "kubevirt.io", Version: "v1", Reso
 const manager = "forge-control-plane"
 const hashAnnotation = "forge.huiyuecs.dev/spec-sha256"
 
-type Options struct{ Namespace, Region, ContainerImage, VMImage string }
+type Options struct {
+	Namespace, Region, ContainerImage, VMImage, TenantID string
+	Quota                                                *store.Quota
+}
 type Repository struct {
-	client  kubernetes.Interface
-	dynamic dynamic.Interface
-	options Options
-	locks   [64]sync.Mutex
-	now     func() time.Time
-	control controllerMetrics
+	client   kubernetes.Interface
+	dynamic  dynamic.Interface
+	options  Options
+	createMu sync.Mutex
+	locks    [64]sync.Mutex
+	now      func() time.Time
+	control  controllerMetrics
 }
 
 func New(client kubernetes.Interface, dyn dynamic.Interface, o Options) *Repository {
@@ -64,7 +68,7 @@ func Connect(kubeconfig, contextName string, o Options) (*Repository, error) {
 	return New(client, dyn, o), nil
 }
 func (r *Repository) Config() store.Config {
-	return store.Config{Mode: "kubernetes", Namespace: r.options.Namespace, Region: r.options.Region}
+	return store.Config{Mode: "kubernetes", Namespace: r.options.Namespace, Region: r.options.Region, TenantID: r.options.TenantID, Quota: r.options.Quota, Automatic: true}
 }
 func (r *Repository) Check(ctx context.Context) error {
 	_, err := r.dynamic.Resource(Requests).Namespace(r.options.Namespace).List(ctx, metav1.ListOptions{Limit: 1})

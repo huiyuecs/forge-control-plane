@@ -151,6 +151,8 @@ func decodeFailure(w http.ResponseWriter, err error) {
 func failure(w http.ResponseWriter, err error) {
 	code := 500
 	switch {
+	case errors.Is(err, store.ErrQuota):
+		code = 409
 	case errors.Is(err, store.ErrNotFound):
 		code = 404
 	case errors.Is(err, store.ErrConflict):

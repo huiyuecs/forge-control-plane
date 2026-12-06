@@ -6,10 +6,20 @@ import (
 	"github.com/huiyuecs/forge-control-plane/internal/domain"
 )
 
+var ErrQuota = errors.New("tenant resource quota exceeded")
+
 var ErrInvalid = errors.New("request is invalid for this cluster")
 var ErrUnavailable = errors.New("cluster provider is unavailable")
 
+type Quota struct {
+	CPU          int `json:"cpu"`
+	MemoryGiB    int `json:"memoryGiB"`
+	Environments int `json:"environments"`
+}
 type Config struct {
+	TenantID  string `json:"tenantId,omitempty"`
+	Quota     *Quota `json:"quota,omitempty"`
+	Automatic bool   `json:"automatic"`
 	Mode      string `json:"mode"`
 	Namespace string `json:"namespace,omitempty"`
 	Region    string `json:"region,omitempty"`

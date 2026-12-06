@@ -174,7 +174,45 @@ func (r *Repository) CreateRequest(ctx context.Context, key string, spec domain.
 		return domain.Request{}, false, fmt.Errorf("%w: this cluster serves only %s", store.ErrInvalid, r.options.Region)
 	}
 	id := requestID(key)
+	r.createMu.Lock()
+	defer r.createMu.Unlock()
 	defer r.lock(id)()
+	existing, lookupErr := r.load(ctx, id)
+	if lookupErr == nil {
+		item := record(existing)
+		if item.Spec != spec {
+			return item, false, store.ErrConflict
+		}
+		return item, false, nil
+	}
+	if lookupErr != store.ErrNotFound {
+		return domain.Request{}, false, lookupErr
+	}
+	items, err := r.ListRequests(ctx)
+	if err != nil {
+		return domain.Request{}, false, err
+	}
+	if len(items) >= 1000 {
+		return domain.Request{}, false, store.ErrCapacity
+	}
+	if q := r.options.Quota; q != nil {
+		cpu, memory, count := spec.CPU, spec.MemoryGiB, 1
+		for _, item := range items {
+			if item.State != "Deleted" {
+				cpu += item.Spec.CPU
+				memory += item.Spec.MemoryGiB
+				count++
+			}
+		}
+		if cpu > q.CPU || memory > q.MemoryGiB || count > q.Environments {
+			return domain.Request{}, false, store.ErrQuota
+		}
+	}
+	if spec.Kind == "vm" {
+		if _, err := r.dynamic.Resource(VMs).Namespace(r.options.Namespace).List(ctx, metav1.ListOptions{Limit: 1}); err != nil {
+			return domain.Request{}, false, store.ErrUnavailable
+		}
+	}
 	obj := &unstructured.Unstructured{Object: map[string]any{"apiVersion": "forge.huiyuecs.dev/v1alpha1", "kind": "WorkloadRequest", "metadata": map[string]any{"name": id, "namespace": r.options.Namespace, "labels": map[string]any{"app.kubernetes.io/managed-by": manager}, "annotations": map[string]any{hashAnnotation: digest(spec), "forge.huiyuecs.dev/requested-at": r.now().UTC().Format(time.RFC3339Nano)}}, "spec": asMap(spec)}}
 	created, err := r.dynamic.Resource(Requests).Namespace(r.options.Namespace).Create(ctx, obj, metav1.CreateOptions{})
 	if apierrors.IsAlreadyExists(err) {
