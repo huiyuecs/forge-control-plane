@@ -19,3 +19,27 @@ jobs:
       - run: node --check web/app.mjs
       - run: node --test web/*.test.mjs
       - run: python3 scripts/export_demo.py --output dist
+  live-kubernetes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install kind
+        run: |
+          curl -fsSLo /usr/local/bin/kind https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64
+          chmod +x /usr/local/bin/kind
+      - name: Bootstrap disposable cluster and request schema
+        run: scripts/dev-cluster.sh
+      - name: Verify real lifecycle, tenant authorization, metrics and five-minute TTL
+        env:
+          FORGE_TEST_TTL: '1'
+        run: |
+          FORGE_TEST_KUBECONFIG="$PWD/.local/kubeconfig" \
+            go test -race -v ./internal/cluster -run '^TestLive(TenantController|KubernetesLifecycle)$' -count=1
+      - name: Remove disposable cluster
+        if: always()
+        run: kind delete cluster --name forge-dev

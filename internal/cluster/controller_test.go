@@ -2,6 +2,11 @@ package cluster
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"github.com/huiyuecs/forge-control-plane/internal/store"
+	"k8s.io/apimachinery/pkg/runtime"
+	kt "k8s.io/client-go/testing"
 	"testing"
 	"time"
 
@@ -66,17 +71,32 @@ func TestControllerProvisionsWithoutReadOrAdvanceAndExpires(t *testing.T) {
 }
 func TestControllerRetriesPartialCreation(t *testing.T) {
 	r, client, dyn := setup()
+	ctx := context.Background()
 	item := createApprove(t, r, "container")
-	// Existing regression test injects a Service failure. Here verify reconciliation
-	// recovers children created by a prior process without explicit advancement.
-	if _, err := r.Reconcile(context.Background(), item.ID); err != nil {
+	fail := true
+	client.PrependReactor("create", "services", func(kt.Action) (bool, runtime.Object, error) {
+		if fail {
+			fail = false
+			return true, nil, fmt.Errorf("injected timeout after Deployment creation")
+		}
+		return false, nil, nil
+	})
+	if _, err := r.Reconcile(ctx, item.ID); !errors.Is(err, store.ErrUnavailable) {
 		t.Fatal(err)
+	}
+	obj, _ := r.load(ctx, item.ID)
+	if record(obj).RetryCount != 1 || record(obj).LastError == "" {
+		t.Fatal("failure evidence was not persisted")
 	}
 	restarted := New(client, dyn, r.options)
-	if _, err := restarted.Reconcile(context.Background(), item.ID); err != nil {
+	if _, err := restarted.Reconcile(ctx, item.ID); err != nil {
 		t.Fatal(err)
 	}
-	deps, _ := client.AppsV1().Deployments(r.options.Namespace).List(context.Background(), metav1.ListOptions{})
+	obj, _ = r.load(ctx, item.ID)
+	if record(obj).RetryCount != 1 || record(obj).LastError != "" {
+		t.Fatal("retry history or recovery status lost")
+	}
+	deps, _ := client.AppsV1().Deployments(r.options.Namespace).List(ctx, metav1.ListOptions{})
 	if len(deps.Items) != 1 {
 		t.Fatal("duplicate provider creation")
 	}
