@@ -1,0 +1,9 @@
+# Autonomous lifecycle controller
+
+In Kubernetes mode, one background worker per configured namespace discovers durable WorkloadRequest records every five seconds. Newly approved requests need no `advance` call. The worker ensures missing owned children, observes actual readiness, and rechecks active environments. Provider errors use exponential retry delays from one second to one minute. A bad record does not block discovery of other records.
+
+TTL starts at request creation, including approval wait. At expiry, the controller persists Deleting intent before requesting foreground, UID-checked deletion. Capacity remains reserved until owned resources disappear and the record reaches Deleted. Cancellation uses the same path. Deleted CRDs are retained as idempotency tombstones; the application does not physically delete them, so cleanup does not require a finalizer on the record. Administrators must not remove records directly: doing so removes replay history. This policy is deliberate, not a claim of external-resource finalizer support.
+
+Approved specification hashes, timestamps, first readiness, first deletion, retry counts, and up to 50 state-transition audit events are persisted in status. The CRD rejects specification updates. Observation does not count provider acceptance as readiness. Restarting the process reconstructs work from CRDs and deterministic owned children. Failed and lost HTTP responses can be retried with the original idempotency key.
+
+The observation interval is configurable with `-reconcile-interval`. TTL cleanup and readiness reporting are eventually consistent and may be delayed by provider failures and retry backoff. Workload resource requests are reservations, not measured CPU or memory consumption. KubeVirt runtime testing still requires compatible infrastructure.

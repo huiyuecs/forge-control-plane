@@ -24,6 +24,9 @@ spec:
             spec:
               type: object
               required: [name, kind, region, cpu, memoryGiB, ttlMinutes]
+              x-kubernetes-validations:
+                - rule: "self == oldSelf"
+                  message: "Request specifications are immutable; create a new request."
               properties:
                 name:
                   type: string
@@ -38,6 +41,24 @@ spec:
               type: object
               properties:
                 approved: {type: boolean}
+                approvedBy: {type: string}
+                approvedSpecHash: {type: string}
+                approvedAt: {type: string, format: date-time}
+                readyAt: {type: string, format: date-time}
+                deletedAt: {type: string, format: date-time}
+                retryCount: {type: integer, format: int64}
+                lastError: {type: string}
+                events:
+                  type: array
+                  maxItems: 50
+                  items:
+                    type: object
+                    required: [time, state, message, actor]
+                    properties:
+                      time: {type: string, format: date-time}
+                      state: {type: string}
+                      message: {type: string}
+                      actor: {type: string}
                 message: {type: string}
                 resources:
                   type: array

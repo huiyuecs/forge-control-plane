@@ -25,7 +25,10 @@ func main() {
 	region := flag.String("region", "us-west", "the single region served by this cluster")
 	containerImage := flag.String("container-image", "nginx:1.27-alpine", "operator-selected HTTP image listening on port 80")
 	vmImage := flag.String("vm-image", "quay.io/kubevirt/cirros-container-disk-demo:v1.6.0", "operator-selected KubeVirt container disk")
+	interval := flag.Duration("reconcile-interval", 5*time.Second, "background scan and observation interval")
 	flag.Parse()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	var repository store.Repository = store.New(provider.Simulator{})
 	if *mode == "kubernetes" {
 		live, err := cluster.Connect(*kubeconfig, *contextName, cluster.Options{Namespace: *namespace, Region: *region, ContainerImage: *containerImage, VMImage: *vmImage})
@@ -41,13 +44,12 @@ func main() {
 			os.Exit(1)
 		}
 		repository = live
+		go live.RunController(ctx, *interval)
 	} else if *mode != "simulation" {
 		slog.Error("unsupported mode")
 		os.Exit(1)
 	}
 	server := &http.Server{Addr: *addr, Handler: api.New(repository, *web), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)

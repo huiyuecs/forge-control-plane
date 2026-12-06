@@ -51,3 +51,16 @@ func (s *Store) Check(context.Context) error { return nil }
 func (s *Store) Capabilities(context.Context) []Capability {
 	return []Capability{{"Kubernetes", "Simulated"}, {"KubeVirt", "Simulated"}}
 }
+
+// WithActor carries an authenticated audit identity, never a credential.
+type actorKey struct{}
+
+func WithActor(ctx context.Context, name string) context.Context {
+	return context.WithValue(ctx, actorKey{}, name)
+}
+func Actor(ctx context.Context) string {
+	if v, ok := ctx.Value(actorKey{}).(string); ok {
+		return v
+	}
+	return "local-operator"
+}

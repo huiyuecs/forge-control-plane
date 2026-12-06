@@ -29,10 +29,12 @@ type Repository struct {
 	dynamic dynamic.Interface
 	options Options
 	locks   [64]sync.Mutex
+	now     func() time.Time
+	control controllerMetrics
 }
 
 func New(client kubernetes.Interface, dyn dynamic.Interface, o Options) *Repository {
-	return &Repository{client: client, dynamic: dyn, options: o}
+	return &Repository{client: client, dynamic: dyn, options: o, now: time.Now}
 }
 func Connect(kubeconfig, contextName string, o Options) (*Repository, error) {
 	if o.Namespace == "" || o.Namespace == "default" || strings.HasPrefix(o.Namespace, "kube-") {

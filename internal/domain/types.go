@@ -3,6 +3,7 @@ package domain
 import (
 	"errors"
 	"regexp"
+	"time"
 )
 
 type Spec struct {
@@ -42,12 +43,28 @@ type ResourceRef struct {
 	Namespace string `json:"namespace"`
 }
 
+type Event struct {
+	Time    time.Time `json:"time"`
+	State   string    `json:"state"`
+	Message string    `json:"message"`
+	Actor   string    `json:"actor"`
+}
+
 type Request struct {
-	ID        string        `json:"id"`
-	Spec      Spec          `json:"spec"`
-	State     string        `json:"state"`
-	Steps     []Step        `json:"steps"`
-	Simulated bool          `json:"simulated"`
-	Message   string        `json:"message,omitempty"`
-	Resources []ResourceRef `json:"resources,omitempty"`
+	CreatedAt  time.Time     `json:"createdAt"`
+	ExpiresAt  time.Time     `json:"expiresAt"`
+	ApprovedAt *time.Time    `json:"approvedAt,omitempty"`
+	ReadyAt    *time.Time    `json:"readyAt,omitempty"`
+	DeletedAt  *time.Time    `json:"deletedAt,omitempty"`
+	ApprovedBy string        `json:"approvedBy,omitempty"`
+	RetryCount int           `json:"retryCount"`
+	LastError  string        `json:"lastError,omitempty"`
+	Events     []Event       `json:"events,omitempty"`
+	ID         string        `json:"id"`
+	Spec       Spec          `json:"spec"`
+	State      string        `json:"state"`
+	Steps      []Step        `json:"steps"`
+	Simulated  bool          `json:"simulated"`
+	Message    string        `json:"message,omitempty"`
+	Resources  []ResourceRef `json:"resources,omitempty"`
 }
