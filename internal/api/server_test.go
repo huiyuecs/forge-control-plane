@@ -195,3 +195,18 @@ func TestCrossOriginDeleteRejected(t *testing.T) {
 		t.Fatal(w.Code)
 	}
 }
+
+func TestTelemetryUsesMeasuredCountersAndBoundedRoutes(t *testing.T) {
+	h := handler()
+	call(h, "GET", "/api/v1/requests/private-id-one", "", "")
+	call(h, "GET", "/api/v1/requests/private-id-two", "", "")
+	metrics := call(h, "GET", "/metrics", "", "").Body.String()
+	if strings.Contains(metrics, "private-id-") || !strings.Contains(metrics, `forge_http_duration_seconds_count{route="GET /api/v1/requests/{id}"} 2`) {
+		t.Fatal("unbounded or incorrect metric labels", metrics)
+	}
+	w := call(h, "GET", "/api/v1/telemetry", "", "")
+	var snapshot metricSnapshot
+	if json.Unmarshal(w.Body.Bytes(), &snapshot) != nil || snapshot.Traffic.Errors != 2 || snapshot.Environments.TimeToReady.Count != 0 {
+		t.Fatal(w.Body)
+	}
+}

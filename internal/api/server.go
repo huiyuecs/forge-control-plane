@@ -7,6 +7,7 @@ import (
 	"github.com/huiyuecs/forge-control-plane/internal/demo"
 	"github.com/huiyuecs/forge-control-plane/internal/domain"
 	"github.com/huiyuecs/forge-control-plane/internal/store"
+	"github.com/huiyuecs/forge-control-plane/internal/telemetry"
 	"io"
 	"log/slog"
 	"net/http"
@@ -17,12 +18,13 @@ import (
 
 type Server struct {
 	store    store.Repository
+	metrics  *telemetry.Metrics
 	requests atomic.Uint64
 	advances atomic.Uint64
 }
 
 func New(s store.Repository, webRoot string) http.Handler {
-	server := &Server{store: s}
+	server := &Server{store: s, metrics: telemetry.New()}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { write(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
@@ -80,13 +82,37 @@ func New(s store.Repository, webRoot string) http.Handler {
 			write(w, 200, item)
 		})
 	}
+	mux.HandleFunc("GET /api/v1/telemetry", func(w http.ResponseWriter, r *http.Request) {
+		snapshot, err := server.measure(r.Context())
+		if err != nil {
+			failure(w, err)
+			return
+		}
+		write(w, 200, snapshot)
+	})
 	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
+		snapshot, err := server.measure(r.Context())
+		if err != nil {
+			failure(w, err)
+			return
+		}
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
+		server.metrics.Write(w)
+		writeEnvironmentMetrics(w, snapshot)
 		fmt.Fprintf(w, "# HELP forge_http_requests_total HTTP requests received by this process.\n# TYPE forge_http_requests_total counter\nforge_http_requests_total %d\n# HELP forge_workflow_advance_calls_total Successful advance calls including idempotent replays.\n# TYPE forge_workflow_advance_calls_total counter\nforge_workflow_advance_calls_total %d\n", server.requests.Load(), server.advances.Load())
 	})
 	mux.Handle("GET /", http.FileServer(http.Dir(webRoot)))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
+		status := &responseStatus{ResponseWriter: w}
+		w = status
+		defer func() {
+			code := status.code
+			if code == 0 {
+				code = 200
+			}
+			server.metrics.Observe(route(r), code, time.Since(start))
+		}()
 		server.requests.Add(1)
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "no-store")

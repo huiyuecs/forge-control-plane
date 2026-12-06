@@ -78,6 +78,16 @@ func main() {
 				w.Header().Set("Content-Type", "application/json")
 				w.Write([]byte(`{"status":"ok"}`))
 			})
+			static.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
+				for _, live := range lives {
+					if live.Check(r.Context()) != nil {
+						http.Error(w, "tenant repository unavailable", 503)
+						return
+					}
+				}
+				w.Header().Set("Content-Type", "application/json")
+				w.Write([]byte(`{"status":"ready","mode":"kubernetes"}`))
+			})
 			static.Handle("GET /", http.FileServer(http.Dir(*web)))
 			handler, err = access.New(config, handlers, static)
 			if err != nil {

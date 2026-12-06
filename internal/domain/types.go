@@ -51,20 +51,21 @@ type Event struct {
 }
 
 type Request struct {
-	CreatedAt  time.Time     `json:"createdAt"`
-	ExpiresAt  time.Time     `json:"expiresAt"`
-	ApprovedAt *time.Time    `json:"approvedAt,omitempty"`
-	ReadyAt    *time.Time    `json:"readyAt,omitempty"`
-	DeletedAt  *time.Time    `json:"deletedAt,omitempty"`
-	ApprovedBy string        `json:"approvedBy,omitempty"`
-	RetryCount int           `json:"retryCount"`
-	LastError  string        `json:"lastError,omitempty"`
-	Events     []Event       `json:"events,omitempty"`
-	ID         string        `json:"id"`
-	Spec       Spec          `json:"spec"`
-	State      string        `json:"state"`
-	Steps      []Step        `json:"steps"`
-	Simulated  bool          `json:"simulated"`
-	Message    string        `json:"message,omitempty"`
-	Resources  []ResourceRef `json:"resources,omitempty"`
+	RequestedBy string        `json:"requestedBy,omitempty"`
+	CreatedAt   time.Time     `json:"createdAt"`
+	ExpiresAt   time.Time     `json:"expiresAt"`
+	ApprovedAt  *time.Time    `json:"approvedAt,omitempty"`
+	ReadyAt     *time.Time    `json:"readyAt,omitempty"`
+	DeletedAt   *time.Time    `json:"deletedAt,omitempty"`
+	ApprovedBy  string        `json:"approvedBy,omitempty"`
+	RetryCount  int           `json:"retryCount"`
+	LastError   string        `json:"lastError,omitempty"`
+	Events      []Event       `json:"events,omitempty"`
+	ID          string        `json:"id"`
+	Spec        Spec          `json:"spec"`
+	State       string        `json:"state"`
+	Steps       []Step        `json:"steps"`
+	Simulated   bool          `json:"simulated"`
+	Message     string        `json:"message,omitempty"`
+	Resources   []ResourceRef `json:"resources,omitempty"`
 }

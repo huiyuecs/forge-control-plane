@@ -69,7 +69,7 @@ func record(obj *unstructured.Unstructured) domain.Request {
 	if created.IsZero() {
 		created, _ = time.Parse(time.RFC3339Nano, obj.GetAnnotations()["forge.huiyuecs.dev/requested-at"])
 	}
-	r := domain.Request{CreatedAt: created, ExpiresAt: created.Add(time.Duration(spec.TTLMinutes) * time.Minute), ID: obj.GetName(), Spec: spec, State: "PendingApproval", Simulated: false, Steps: []domain.Step{{Name: "Approved request", State: "Pending"}, {Name: "Create provider resources", State: "Pending"}, {Name: "Observe actual readiness", State: "Pending"}}}
+	r := domain.Request{CreatedAt: created, ExpiresAt: created.Add(time.Duration(spec.TTLMinutes) * time.Minute), RequestedBy: obj.GetAnnotations()["forge.huiyuecs.dev/requested-by"], ID: obj.GetName(), Spec: spec, State: "PendingApproval", Simulated: false, Steps: []domain.Step{{Name: "Approved request", State: "Pending"}, {Name: "Create provider resources", State: "Pending"}, {Name: "Observe actual readiness", State: "Pending"}}}
 	if status, ok := obj.Object["status"].(map[string]any); ok {
 		if phase, ok := status["phase"].(string); ok && phase != "" {
 			r.State = phase
@@ -213,7 +213,7 @@ func (r *Repository) CreateRequest(ctx context.Context, key string, spec domain.
 			return domain.Request{}, false, store.ErrUnavailable
 		}
 	}
-	obj := &unstructured.Unstructured{Object: map[string]any{"apiVersion": "forge.huiyuecs.dev/v1alpha1", "kind": "WorkloadRequest", "metadata": map[string]any{"name": id, "namespace": r.options.Namespace, "labels": map[string]any{"app.kubernetes.io/managed-by": manager}, "annotations": map[string]any{hashAnnotation: digest(spec), "forge.huiyuecs.dev/requested-at": r.now().UTC().Format(time.RFC3339Nano)}}, "spec": asMap(spec)}}
+	obj := &unstructured.Unstructured{Object: map[string]any{"apiVersion": "forge.huiyuecs.dev/v1alpha1", "kind": "WorkloadRequest", "metadata": map[string]any{"name": id, "namespace": r.options.Namespace, "labels": map[string]any{"app.kubernetes.io/managed-by": manager}, "annotations": map[string]any{hashAnnotation: digest(spec), "forge.huiyuecs.dev/requested-at": r.now().UTC().Format(time.RFC3339Nano), "forge.huiyuecs.dev/requested-by": store.Actor(ctx)}}, "spec": asMap(spec)}}
 	created, err := r.dynamic.Resource(Requests).Namespace(r.options.Namespace).Create(ctx, obj, metav1.CreateOptions{})
 	if apierrors.IsAlreadyExists(err) {
 		existing, err := r.load(ctx, id)

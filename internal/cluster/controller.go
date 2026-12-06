@@ -14,15 +14,8 @@ import (
 	"k8s.io/client-go/util/workqueue"
 )
 
-type ControllerStatus struct {
-	Running         bool      `json:"running"`
-	LastScan        time.Time `json:"lastScan"`
-	ScanError       bool      `json:"scanError"`
-	QueueDepth      int       `json:"queueDepth"`
-	Attempts        uint64    `json:"attempts"`
-	Errors          uint64    `json:"errors"`
-	DurationSeconds float64   `json:"durationSeconds"`
-}
+type ControllerStatus = store.ControllerStatus
+
 type controllerMetrics struct {
 	sync.Mutex
 	status ControllerStatus
