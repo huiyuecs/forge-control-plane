@@ -1,4 +1,4 @@
-# Optional in-cluster single-writer service. Keep it private; no tenant authentication yet.
+# Optional in-cluster single-writer service. Keep it private. See docs/tenancy.md for authenticated tenant setup.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -6,6 +6,7 @@ metadata:
   namespace: forge-workloads
 spec:
   replicas: 1
+  strategy: {type: Recreate}
   selector:
     matchLabels: {app: forge-live-control-plane}
   template:
@@ -17,11 +18,19 @@ spec:
         runAsNonRoot: true
         runAsUser: 65532
         seccompProfile: {type: RuntimeDefault}
+      volumes:
+        - name: tenant-config
+          secret:
+            secretName: forge-tenants
       containers:
         - name: api
           image: forge-control-plane:dev
-          args: ['-mode', kubernetes, '-addr', '0.0.0.0:8080', '-namespace', forge-workloads]
+          args: ['-mode', kubernetes, '-addr', '0.0.0.0:8080', '-tenants', /etc/forge/tenants.json]
           ports: [{name: http, containerPort: 8080}]
+          volumeMounts:
+            - name: tenant-config
+              mountPath: /etc/forge
+              readOnly: true
           readinessProbe:
             httpGet: {path: /readyz, port: http}
           livenessProbe:

@@ -49,6 +49,7 @@ for tenant in tenants:
     apply({'apiVersion': 'v1', 'kind': 'ResourceQuota', 'metadata': {'name': 'tenant-workloads', 'namespace': ns}, 'spec': {'hard': {'requests.cpu': '4', 'requests.memory': '4Gi', 'limits.cpu': '4', 'limits.memory': '4Gi', 'pods': '8', 'services': '4', 'count/deployments.apps': '4'}}})
     apply({'apiVersion': 'rbac.authorization.k8s.io/v1', 'kind': 'Role', 'metadata': {'name': 'forge-control-plane', 'namespace': ns}, 'rules': role_rules})
     apply({'apiVersion': 'rbac.authorization.k8s.io/v1', 'kind': 'RoleBinding', 'metadata': {'name': 'forge-control-plane', 'namespace': ns}, 'subjects': [{'kind': 'ServiceAccount', 'name': 'forge-control-plane', 'namespace': 'forge-workloads'}], 'roleRef': {'apiGroup': 'rbac.authorization.k8s.io', 'kind': 'Role', 'name': 'forge-control-plane'}})
+apply({'apiVersion': 'v1', 'kind': 'Secret', 'metadata': {'name': 'forge-tenants', 'namespace': 'forge-workloads'}, 'type': 'Opaque', 'stringData': {'tenants.json': json.dumps(config)}})
 print('Tenant namespaces and scoped RBAC are ready.')
 print('Private credentials: .local/demo-credentials.json (not printed, not versioned).')
 print('Run: go run ./cmd/forge-control-plane -addr 127.0.0.1:8088 -mode kubernetes -kubeconfig .local/kubeconfig -tenants .local/tenants.json')
