@@ -1,0 +1,66 @@
+{
+  "verifiedOn": "2026-12-06",
+  "environment": {
+    "cluster": "local kind forge-dev",
+    "kubernetes": "v1.34.0",
+    "nodePlatform": "linux/arm64",
+    "vmwareGuest": "Windows browser gateway; no Docker installation in the guest"
+  },
+  "results": {
+    "goRaceTests": "passed; default tests skip real clusters unless explicitly enabled",
+    "goVet": "passed",
+    "frontendTests": {
+      "passed": 8,
+      "failed": 0
+    },
+    "staticExport": "passed; six assets, backend disabled, no credentials exported",
+    "liveTenantController": {
+      "status": "passed",
+      "testDurationSeconds": 302.95,
+      "processDurationSeconds": 304.734,
+      "realTTLMinutes": 5,
+      "checks": [
+        "tenant-scoped request creation",
+        "quota rejects a second active reservation",
+        "same idempotency key replays at quota limit",
+        "cross-tenant access denied",
+        "member self-approval denied",
+        "administrator approval",
+        "Ready without advance or GET-triggered observation",
+        "measured lifecycle Prometheus metrics",
+        "automatic expiry of approved and pending requests",
+        "Deployment and Service absence after cleanup",
+        "reservation release after repository reconstruction",
+        "conflicting replay rejected"
+      ]
+    },
+    "browser": {
+      "status": "passed",
+      "checks": [
+        "credential form",
+        "tenant member cannot switch tenants or approve",
+        "requester alpha-user and approver operator are distinct",
+        "automatic transition to Ready",
+        "measured HTTP throughput and p95 histogram bounds",
+        "administrator switches namespace and sees separate quotas",
+        "first environment TTL-deleted and record persisted after API restart",
+        "second environment explicitly cancelled after screenshot capture"
+      ]
+    },
+    "manifestValidation": "authenticated deployment and service passed Kubernetes server-side dry-run; in-cluster image deployment was not performed"
+  },
+  "screenshots": [
+    "screenshots/live-metrics.png",
+    "screenshots/tenant-workflow.png"
+  ],
+  "boundaries": [
+    "Static public site remains a synthetic demo, not a remote provisioning endpoint.",
+    "Bearer credentials and kubeconfigs stay local and ignored.",
+    "API authorization and namespace separation do not prove NetworkPolicy enforcement.",
+    "KubeVirt has no real VM boot verification.",
+    "CPU and memory values are reservations, not consumption.",
+    "No GPU performance or datacenter-scale claim is made.",
+    "Kubernetes Lease coordinates cooperating writers, not arbitrary direct CRD writers.",
+    "External Prometheus/Grafana historical retention is not bundled."
+  ]
+}

@@ -1,19 +1,25 @@
 # Forge Control Plane
 
-**A Go infrastructure control plane that lets humans and API clients request, observe, and delete compute environments through a shared workflow.**
+**A Go control plane for tenant self-service environments: request, approve, automatically provision, observe, and reclaim Kubernetes resources through one API.**
 
-Go · Kubernetes client-go · WorkloadRequest CRDs · KubeVirt adapter · REST · Prometheus-format process metrics · JavaScript dashboard
+Go · client-go controller · Tenant authorization · Durable quota reservations · Kubernetes Lease · TTL cleanup · Prometheus histograms · Live dashboard
 
 **[Open the public dashboard](https://forge-control-plane-huiyuecs.goforreal-1179.chatgpt.site)** · [Architecture and tradeoffs](docs/architecture.md) · [API contract](docs/api.md) · [Live cluster setup](docs/live-cluster.md) · [All interface views](#interface-gallery)
 
-![Forge infrastructure overview — public simulation](docs/screenshots/overview.jpg)
+![Measured live dashboard with actual traffic, controller health, and tenant quota](docs/screenshots/live-metrics.png)
+
+**[Tenant setup and sign-in](docs/tenancy.md)** · [Controller behavior](docs/controller.md) · [Metric sources and semantics](docs/metrics.md)
+
+The screenshot above is a local real-cluster capture, not the hosted static demo. It shows an interview test environment; that environment was reclaimed by its five-minute lease.
 
 ## What to look for
 
 - **A real resource lifecycle:** create a request, approve it, provision a Deployment and Service, observe actual readiness, and delete only owned resources.
 - **Durable, retryable intent:** requests and idempotency tombstones live in Kubernetes CRDs and survive API restarts. Conflicting payloads and foreign resource ownership are rejected.
+- **Tenant self-service:** per-tenant namespaces and credentials, administrator-only approval, durable CPU/memory/environment reservations, and quota release after verified deletion.
+- **Automatic coordination:** background workers recover CRD intent after restart, repair missing owned children, retry provider errors, and reclaim expired requests. One writer Lease gates the API and workers.
 - **Human and agent interfaces:** an English dashboard and typed REST API share the same workflow; dedicated agent tools and partner integrations remain extension points.
-- **Operational visibility:** GPU/CPU/memory capacity, node health, throughput, latency, workflow history, and events are explorable in the synthetic dashboard. Actual Go process counters are separate at `/metrics`.
+- **Measured operations:** live views show actual handler throughput, latency histograms, controller attempts/failures, persisted lifecycle events, and tenant quota reservations. The static demo has separate synthetic fleet and GPU charts.
 
 ## Implementation status
 
@@ -21,9 +27,11 @@ Go · Kubernetes client-go · WorkloadRequest CRDs · KubeVirt adapter · REST �
 
 **Implemented, runtime verification pending:** the KubeVirt VirtualMachine adapter and VM/VMI readiness/deletion logic have fake-client tests. A real VM boot has not yet been verified on compatible infrastructure.
 
-**Public presentation:** the hosted website is a browser-only simulation. Its metrics and historical inventory are synthetic; it has no cluster credentials or remote provisioning access. The screenshots below show that public presentation, except the explicitly labeled live Kubernetes capture.
+**Public presentation:** the hosted website is a browser-only simulation. Its metrics and historical inventory are synthetic; it has no cluster credentials or remote provisioning access. The original gallery below shows that public presentation; the live screenshots are explicitly labeled.
 
-**Next work:** autonomous reconciliation, TTL cleanup, authenticated tenant authorization, multi-writer coordination, and real KubeVirt runtime validation. Current live mode uses on-demand operations and a single API writer. This is an independent project, not NVIDIA software or an internal NVIDIA architecture.
+**Delivered extension:** autonomous coordination, full lease expiry, authenticated tenant scope, namespace separation, durable quota admission, writer Lease coordination, and measured live metrics. See the [verification report](docs/tenant-verification.json).
+
+**Next work:** real KubeVirt runtime validation, OIDC, enforced tenant networking, durable external metrics retention, PVCs, and typed agent tools. The lab coordinates one active writer and does not claim production hostile-tenant isolation or datacenter-scale performance. This is an independent project, not NVIDIA software or an internal NVIDIA architecture.
 
 ## Architecture
 
@@ -40,14 +48,15 @@ flowchart TB
     subgraph CP[Forge Control Plane]
       API --> R[Resource management]
       API --> W[Workflow orchestration]
-      API --> S[On-demand state observation]
-      API --> Q[Validation and idempotency]
+      API --> S[Background reconciliation + TTL]
+      API --> Q[Tenant policy + quota + idempotency]
       API --> I[Provider integration]
       API --> E[Extensibility]
     end
     R --> CRD[(Durable WorkloadRequest CRDs)]
     W --> CRD
     S --> CRD
+    Q --> L[Shared writer Lease]
     Q --> CRD
     I --> K[Kubernetes adapter: verified]
     I --> V[KubeVirt adapter: runtime pending]
@@ -58,9 +67,15 @@ flowchart TB
     VM --> Cluster
 ```
 
-An idempotent request enters `PendingApproval`, then `Provisioning` after approval. Explicit advancement creates missing owned resources; individual GET refreshes provider state. Readiness comes from provider status, never merely from a successful create call. DELETE persists `Deleting` intent and reports `Deleted` only after resources disappear. UID ownership checks, deletion preconditions, and status-conflict retries protect the boundaries.
+An idempotent request enters `PendingApproval`, then `Provisioning` after approval. A background worker automatically creates missing owned resources and observes readiness; no advance call is required. TTL begins at creation, including approval wait. Tenant members request environments; administrators approve the immutable specification. Readiness comes from provider status, never merely from a successful create call. DELETE persists `Deleting` intent and reports `Deleted` only after resources disappear. UID ownership checks, deletion preconditions, and status-conflict retries protect the boundaries.
 
 [Detailed design](docs/architecture.md) · [Roadmap](docs/roadmap.md) · [Repository implementation](internal/cluster/)
+
+## Live interface evidence
+
+![Authenticated tenant environment reaching Ready automatically](docs/screenshots/tenant-workflow.png)
+
+This capture shows actual Deployment/Service references, distinct requester/approver identities, lease expiry, and controller transitions. The captured environment was cancelled after verification. No model API is needed. [Five-minute interview walkthrough](docs/interview-demo.md).
 
 ## Interface gallery
 
@@ -117,9 +132,12 @@ Open `http://127.0.0.1:8080/?backend=1` for the Go-backed simulator. Without `?b
 
 ```bash
 scripts/dev-cluster.sh
+python3 scripts/setup-tenants.py
 go run ./cmd/forge-control-plane -mode kubernetes \
-  -kubeconfig .local/kubeconfig -namespace forge-workloads
+  -kubeconfig .local/kubeconfig -tenants .local/tenants.json
 ```
+
+Open `http://127.0.0.1:8080/?backend=1`, then use the **Connect** form. Credentials are generated in ignored `.local/demo-credentials.json`; `operator` can approve, and tenant members can request/cancel within their scope. No credentials are embedded in screenshots, exported assets, or Git history.
 
 The bootstrap script installs the CRD and namespace-scoped permissions in the dedicated `forge-dev` cluster. Credentials remain under ignored `.local/`. See [the complete guide](docs/live-cluster.md), including kind installation and real-cluster test instructions. [Windows VM presentation](docs/windows-demo.md) uses a private, exact-peer gateway while the cluster remains on the Mac.
 
@@ -131,11 +149,12 @@ go vet ./...
 node --test web/*.test.mjs
 ```
 
-Real-cluster integration is explicitly opt-in and creates/cleans its own test namespace. Default test runs do not claim a real cluster or VM boot. No Docker services need to run for ordinary unit tests.
+Real-cluster integration is explicitly opt-in and creates/cleans its own test namespace. Default test runs do not claim a real cluster or VM boot. No Docker services need to run for ordinary unit tests. CI also creates a disposable kind cluster for the real lifecycle and tenant/TTL tests.
 
 ```bash
 FORGE_TEST_KUBECONFIG="$PWD/.local/kubeconfig" \
-  go test -race -v ./internal/cluster -run '^TestLiveKubernetesLifecycle$' -count=1
+  FORGE_TEST_TTL=1 go test -race -v ./internal/cluster \
+  -run '^TestLive(TenantController|KubernetesLifecycle)$' -count=1
 ```
 
 Export the public browser-only version with `python3 scripts/export_demo.py --output dist` using a new empty output directory. It copies only static assets and disables backend connectivity.

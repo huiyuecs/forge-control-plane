@@ -1,48 +1,31 @@
 # Architecture and boundaries
 
-## Purpose
+Forge provides one infrastructure API for a human dashboard and future typed agent clients. The live path uses Kubernetes as its desired-state store and provider; the default simulator and public static website remain separate, explicitly synthetic modes.
 
-Provide a consistent interface for humans, agents, and partners to request infrastructure and inspect asynchronous outcomes. Preserve the conceptual layers of a unified platform rather than exposing provider-specific commands directly.
+## Request and control paths
 
-## Layers
+1. The access layer verifies a high-entropy bearer credential against an operator-configured digest and binds it to a tenant or administrator identity. Only administrators can select another configured tenant or approve provisioning.
+2. Each tenant routes to a distinct namespace-scoped repository. Request creation validates the specification and idempotency key, then serializes admission against all non-Deleted reservations. Requests and tombstones are durable CRDs, not process-memory accounting.
+3. Approval records authenticated identity, time and specification hash. CRD transition validation forbids specification changes. A background worker discovers intent, ensures deterministic owned resources and observes provider readiness.
+4. The controller retries transient errors with exponential backoff capped at one minute. A restart reconstructs work from CRDs and existing children. It never adopts foreign resources by name.
+5. TTL starts at creation. Expiry/cancellation persists Deleting intent before UID-preconditioned foreground deletion. Quota is released only after confirmed absence. The Deleted CRD remains a replay tombstone; the application does not physically delete these records.
+6. Measured HTTP/controller counters and durable lifecycle timestamps feed JSON telemetry, Prometheus text and live dashboard views. Synthetic inventory and GPU charts are confined to the separate simulation presentation.
 
-1. **Clients:** dashboard, future typed agent tools, and partner API clients.
-2. **Unified API:** HTTP JSON validation, idempotency, consistent error responses, and asynchronous request status.
-3. **Control plane:** resource management; workflow orchestration; desired/observed state reconciliation; policy and reliability; service integration; extensibility.
-4. **Adapters:** Kubernetes, KubeVirt, networking, storage, bare metal, GPU compute.
-5. **Infrastructure:** test clusters initially. Datacenter-scale operation is a target problem domain, not a validated project capability.
+One writer Lease gates both API serving and all namespace workers. This prevents cooperating Forge replicas from concurrently admitting requests against process-local critical sections. It does not fence arbitrary Kubernetes writers or provide a distributed database transaction. The lab deployment uses one replica and Recreate strategy, and may wait up to 45 seconds for an old lease to expire after restart. No exactly-once provider side-effect claim is made.
 
-## Implemented scaffold
+## Provider contracts
 
-The default Go mode implements a bounded in-memory simulator. A separate Kubernetes mode uses durable WorkloadRequest CRDs and real provider APIs; see [live cluster details](live-cluster.md). All adapter results are labeled simulation. Request creation validates CPU, memory, TTL, resource name, region, and provider type. Idempotency is scoped to a single demo workspace: equal keys and equal canonical requests return the same operation; conflicting payloads return 409. Validation, idempotency lookup, and insertion are serialized under a mutex.
+Kubernetes uses Deployment and ClusterIP Service resources with HTTP readiness probes and explicit CPU/memory requests and limits. Readiness requires observed Deployment generation, available/ready replicas and allocated Service IP. KubeVirt uses VirtualMachine/VMI readiness and ownership checks. Its real runtime remains unverified on compatible hardware. Provider capability availability does not prove VM boot.
 
-A new request starts in `PendingApproval`. Approval advances it to `Provisioning`. Explicit simulation steps move it through validation, capacity reservation, provider provisioning, and readiness checking, then to `Ready`. Only the pending operation can be approved. Each step is idempotent after completion. No background activity or real resource creation is implied.
+API users cannot choose arbitrary images, namespaces, shell commands or kubeconfigs. Runtime RBAC is namespace-scoped; installing CRDs, namespaces, quotas and Roles is an operator setup action. The local example uses the explicitly supplied kubeconfig, while in-cluster deployment uses the dedicated ServiceAccount.
 
-`/metrics` reports actual HTTP request and simulation-advance counters for this Go process. Synthetic historical dashboard charts are separate fixture data and are never exposed as measured API performance.
+## Boundaries and tradeoffs
 
-The static public dashboard has no privileged API access. It can run browser-only simulations, which are ephemeral. Local `?backend=1` mode calls the Go simulator instead. A visible mode label distinguishes these sources. Live mode displays an explicit namespace/mode warning and keeps synthetic charts separate from actual requests. Authentication is not implemented; the API listens on loopback by default. Do not expose the simulator API as a production provisioning service.
+- Tenant identities use local static bearer credentials, not OIDC. TLS and managed identity are required before Internet hosting.
+- Namespace separation and application authorization are verified; enforced network isolation and hostile multi-tenancy are not. Default kind networking is not a NetworkPolicy enforcement layer.
+- CPU/memory dashboard values are reservations, not actual consumption. GPU utilization, tokens per watt and hardware performance are not measured.
+- Transition audit is bounded to 50 state changes per request. Records, including tombstones, are bounded to 1,000 per namespace. Long-term retention and archival are future work.
+- The built-in metrics dashboard samples the live process. External Prometheus/Grafana retention is optional future integration, not a bundled service.
+- Controllers perform periodic discovery, not an informer-based large-fleet cache. Scale claims require workload-specific benchmarks.
 
-## Production evolution
-
-Use `WorkloadRequest` custom resources as desired-state records and Kubernetes status/conditions as observed-state records. Approval must reference an immutable spec hash, authenticated identity, and expiry; changing the spec invalidates approval. The current demo approval is only a workflow transition, not authorization.
-
-A controller should reconcile repeatedly using deterministic child names, ownership references, generation checks, bounded exponential backoff, and finalizers for external cleanup. Reconciliation must tolerate duplicate delivery and process restarts. Do not promise exactly-once side effects across a database and provider API.
-
-Deployment/Service and VirtualMachine adapters are now implemented; real container readiness/deletion is integration-tested. PVC support and real VM runtime verification remain future work. Preserve differences in readiness and lifecycle behind a capability-aware interface. Use PostgreSQL later for durable audit/query history, without making it a competing source of desired resource state.
-
-Add tenant-scoped identity, RBAC, quotas, network policy, secret management, durable approvals, audit retention, and controller leader election before any shared infrastructure deployment. Fake-client tests do not replace integration tests against a real cluster and KubeVirt runtime.
-
-## Failure cases to verify in the next implementation phase
-
-- Duplicate request after a lost HTTP response.
-- Conflicting idempotency key and payload.
-- Controller crash after provider creation but before status persistence.
-- Provider timeout with an unknown outcome.
-- Pending VM due to insufficient capacity or network/storage failure.
-- Delete/reconcile races and retryable finalizer cleanup.
-
-References: [Kubernetes controllers](https://kubernetes.io/docs/concepts/architecture/controller/), [KubeVirt run strategies](https://kubevirt.io/user-guide/compute/run_strategies/).
-
-## Delivered live adapter boundaries
-
-The current live path is request-driven, not an autonomous controller. Approve persists intent; advance ensures child resources; individual GET refreshes actual state; DELETE persists deletion intent and removes only resources with matching ownership/UID. Use one API writer until distributed create/delete coordination is added. Requests and idempotency tombstones survive process restarts. See `docs/live-cluster.md` for verified behavior and remaining limits.
+References: [Kubernetes controllers](https://kubernetes.io/docs/concepts/architecture/controller/), [ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/), [local tenant setup](tenancy.md), [controller](controller.md), [metrics](metrics.md).

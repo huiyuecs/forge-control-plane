@@ -1,28 +1,23 @@
 # Implementation roadmap
 
-## Delivered foundation
+## Delivered
 
-- English infrastructure dashboard with synthetic metrics, topology, workload filters, workflow inspection, events, and architecture.
-- Go HTTP API with typed validation, serialized idempotency, an approval transition, simulated provider steps, and health/process metrics.
-- Deterministic fixture snapshot, static export, and boundary tests.
+- English static simulation and separate live Kubernetes dashboard.
+- Real Deployment/Service lifecycle with observed readiness and UID-checked deletion.
+- Durable immutable WorkloadRequest CRDs, idempotency and retained deletion tombstones.
+- Autonomous background coordination, restart recovery, capped retry backoff, lease expiry and durable transition evidence.
+- Authenticated tenant namespace routing, administrator approval, quota reservations reconstructed from CRDs, and Kubernetes ResourceQuota installation.
+- Shared Kubernetes writer Lease coordinating API admission and workers.
+- Actual handler latency histograms, throughput sampling, worker health, tenant quota and lifecycle metrics via JSON, Prometheus text and the dashboard.
+- Unit/race tests and opt-in real kind integration, including full five-minute TTL cleanup.
 
-## Delivered: real container lifecycle
+## Next: operational extensions
 
-- Official client-go typed/dynamic clients and structural CRD validation.
-- Durable WorkloadRequest records and on-demand Deployment/Service lifecycle.
-- Observed generation, resource UID ownership, safe deletion, status conflicts, and idempotency tombstones.
-- Real kind integration covering request replay after repository restart, readiness, deletion, and isolated cleanup.
-- Next: autonomous reconciliation, PVCs, TTL cleanup, and multi-writer leases.
+- Real KubeVirt boot/readiness/deletion validation on compatible infrastructure; current VM adapter has fake-client tests.
+- Typed Forge agent tools using the same authenticated API and approval policy.
+- Cluster readiness probes, bounded fault injection, network diagnosis and optional Mokka/NVSentinel adapters.
+- PVC lifecycle and provider capability-specific cleanup.
 
-## Then: virtual machines and typed agent tools
+## Beyond the interview lab
 
-- KubeVirt VirtualMachine lifecycle adapter is implemented and fake-client tested. Real boot/deletion validation remains pending on compatible infrastructure.
-- Check virtualization support in the integration environment before claiming VM execution.
-- Forge agent tools consume the same API; the model never receives unrestricted cluster credentials.
-
-## Later: operational hardening
-
-- Authentication, tenant-scoped authorization and quotas, durable spec-bound approvals.
-- Durable audit events, leader election, work queues, and retry budgets.
-- Prometheus/OpenTelemetry integrations and measured scale/failure reports.
-- Bare-metal, GPU, and partner adapters only after the core lifecycle is verified.
+OIDC and credential rotation; enforced tenant networking; workload admission hardening; external metrics/audit retention; record archival; informer caches and measured fleet-scale tests. These remain explicit boundaries, not implemented production claims.

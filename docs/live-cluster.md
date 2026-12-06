@@ -29,7 +29,7 @@ go run ./cmd/forge-control-plane \
 
 Open `http://127.0.0.1:8080/?backend=1`. The mode indicator says **Live Kubernetes**. The request form defaults to 1 CPU and 1 GiB for the small cluster. Approve a container request, select **Create / reconcile resources**, then **Refresh actual status**. Delete it using **Delete owned resources**, and refresh until `Deleted`.
 
-Historical charts and inventory remain explicitly synthetic; live request records are separate. The public static site never connects to a cluster. Keep the local unauthenticated API private. In-cluster deployment can use `deploy/live-rbac.yaml` and `deploy/live-deployment.yaml` after building/loading its image; the image deployment itself is not yet part of the verified smoke run.
+Live pages use actual request records and measured telemetry. The separate browser simulation retains synthetic charts and inventory. The public static site never connects to a cluster. For tenant authentication and per-namespace quotas, follow [tenant setup](tenancy.md). Legacy single-namespace mode remains a trusted local operator interface. In-cluster deployment can use `deploy/live-rbac.yaml` and `deploy/live-deployment.yaml` after building/loading its image; the image deployment itself is not yet part of the verified smoke run.
 
 ## API sequence
 
@@ -56,7 +56,7 @@ Requests live in namespace-scoped WorkloadRequest CRDs. A deterministic ID hashe
 
 A partial create can be retried without duplicating the Deployment. Kubernetes status conflicts are retried with optimistic concurrency. The in-process lock is striped by request ID so unrelated requests are not blocked by a single global lock.
 
-Run a **single API writer** in this version. Cross-process create/delete races need a distributed per-request lease or a dedicated controller before horizontal replication. Readiness is refreshed on demand; there is no background reconciliation/TTL controller yet. Approval remains a local workflow transition, not authenticated tenant authorization. A user with direct permission to delete a request CRD can also remove its idempotency tombstone.
+One active API writer and its background controllers are coordinated by a Kubernetes Lease. Standbys do not serve traffic; this lab uses one replica with Recreate strategy. Background reconciliation observes readiness, retries failures and enforces TTL. In tenant mode, approval is administrator-only and bound to the immutable specification. See [controller behavior](controller.md). A user with direct permission to delete a request CRD can also remove its idempotency tombstone.
 
 ## Reproducible real-cluster test
 

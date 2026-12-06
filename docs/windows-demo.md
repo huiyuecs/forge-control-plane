@@ -26,7 +26,7 @@ Open `http://<Mac-private-interface-IP>:8089/?backend=1` **inside Windows**. The
 
 The guest and host must stay on the same private network. DHCP address changes require restarting the gateway with the guest's new address. The Mac, Docker, cluster, API process, and gateway must remain running. Stopping either Go process stops that part of the demo; it is not installed as a background system service.
 
-This is a trusted local-demo bridge, not authenticated Internet hosting. Do not port-forward it from a router or use it for public/shared infrastructure. A trusted guest can operate the configured test namespace. No model API is involved. Historical dashboard metrics remain synthetic; inspect **Your resource requests** for actual cluster records.
+This is a trusted local-demo bridge, not authenticated Internet hosting. Do not port-forward it from a router or use it for public/shared infrastructure. The gateway permits only the configured guest IP. Tenant mode additionally requires an authorized API credential. No model API is involved. In authenticated tenant mode, use the Connect form with a credential from the Mac-local `.local/demo-credentials.json`. Live pages show measured metrics and actual request records. The separate public static site remains synthetic.
 
 ## Demonstration checklist
 
