@@ -30,8 +30,11 @@ jobs:
           cache: false
       - name: Install kind
         run: |
-          curl -fsSLo /usr/local/bin/kind https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64
-          chmod +x /usr/local/bin/kind
+          mkdir -p "$RUNNER_TEMP/forge-tools"
+          curl --retry 3 -fsSLo "$RUNNER_TEMP/forge-tools/kind" https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64
+          chmod +x "$RUNNER_TEMP/forge-tools/kind"
+          printf '%s\n' "$RUNNER_TEMP/forge-tools" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/forge-tools/kind" version
       - name: Bootstrap disposable cluster and request schema
         run: scripts/dev-cluster.sh
       - name: Verify real lifecycle, tenant authorization, metrics and five-minute TTL
