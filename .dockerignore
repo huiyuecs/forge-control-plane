@@ -2,3 +2,6 @@
 .env*
 bin
 dist
+
+.local
+*.kubeconfig

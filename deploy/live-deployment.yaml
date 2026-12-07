@@ -25,12 +25,17 @@ spec:
       containers:
         - name: api
           image: forge-control-plane:dev
-          args: ['-mode', kubernetes, '-addr', '0.0.0.0:8080', '-tenants', /etc/forge/tenants.json]
+          args: ['-mode', kubernetes, '-addr', '0.0.0.0:8080', '-tenants', /etc/forge/tenants.json, '-web', /web]
           ports: [{name: http, containerPort: 8080}]
           volumeMounts:
             - name: tenant-config
               mountPath: /etc/forge
               readOnly: true
+          imagePullPolicy: IfNotPresent
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+            failureThreshold: 48
           readinessProbe:
             httpGet: {path: /readyz, port: http}
           livenessProbe:

@@ -1,0 +1,8 @@
+# The local installer supplies a Linux binary and public dashboard assets only.
+FROM scratch
+COPY forge /forge
+COPY web /web
+USER 65532:65532
+EXPOSE 8080
+ENTRYPOINT ["/forge"]
+CMD ["-addr", "0.0.0.0:8080", "-web", "/web"]
