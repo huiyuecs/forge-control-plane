@@ -120,7 +120,9 @@ Screenshots are captured from the running public site and retain its simulation 
 <details>
 <summary><strong>Architecture — Kubernetes-hosted management plane and compute, storage, network resource domains</strong></summary>
 
-![Kubernetes-hosted control plane above compute, storage and network resource domains](web/assets/architecture.svg)
+![Interactive card-based Kubernetes management architecture](docs/screenshots/architecture-cards.png)
+
+[Explore the interactive architecture](https://forge-control-plane-huiyuecs.goforreal-1179.chatgpt.site/#architecture) · [Open the engineering diagram](web/assets/architecture.svg)
 
 </details>
 
