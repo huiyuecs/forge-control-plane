@@ -4,7 +4,7 @@
 
 Go · client-go controller · Tenant authorization · Durable quota reservations · Kubernetes Lease · TTL cleanup · Prometheus histograms · Live dashboard
 
-**[Open the public dashboard](https://forge-control-plane-huiyuecs.goforreal-1179.chatgpt.site)** · [Architecture and tradeoffs](docs/architecture.md) · [API contract](docs/api.md) · [Live cluster setup](docs/live-cluster.md) · [All interface views](#interface-gallery)
+**[Open the public dashboard](https://forge-control-plane-huiyuecs.goforreal-1179.chatgpt.site)** · [Architecture and tradeoffs](docs/architecture.md) · [API contract](docs/api.md) · [Live cluster setup](docs/live-cluster.md) · [Public implementation evidence](https://forge-control-plane-huiyuecs.goforreal-1179.chatgpt.site/#implementation) · [All interface views](#interface-gallery)
 
 ![Measured live dashboard with actual traffic, controller health, and tenant quota](docs/screenshots/live-metrics.png)
 
@@ -31,41 +31,56 @@ The screenshot above is a local real-cluster capture, not the hosted static demo
 
 **Delivered extension:** autonomous coordination, full lease expiry, authenticated tenant scope, namespace separation, durable quota admission, writer Lease coordination, and measured live metrics. See the [verification report](docs/tenant-verification.json).
 
+**Paused work:** complete the unified Compute / Storage / Network request, observation and reclamation flow. Storage retention and purge code is an uncommitted work in progress, not a verified release.
+
 **Next work:** real KubeVirt runtime validation, OIDC, enforced tenant networking, durable external metrics retention, PVCs, and typed agent tools. The lab coordinates one active writer and does not claim production hostile-tenant isolation or datacenter-scale performance. This is an independent project, not NVIDIA software or an internal NVIDIA architecture.
 
 ## Architecture
 
 ```mermaid
 flowchart TB
-    subgraph Clients
-      H[Human / dashboard]
-      A[AI agent / future typed tools]
-      P[Partner / future integration]
+    subgraph Clients[Human and integration clients]
+      H[Human dashboard / REST client]
+      A[AI agent tools: planned]
+      P[Partner integrations: planned]
     end
-    H --> API[Unified Go REST API]
+    H --> API
     A -.-> API
     P -.-> API
-    subgraph CP[Forge Control Plane]
-      API --> R[Resource management]
-      API --> W[Workflow orchestration]
-      API --> S[Background reconciliation + TTL]
-      API --> Q[Tenant policy + quota + idempotency]
-      API --> I[Provider integration]
-      API --> E[Extensibility]
+    subgraph Management[Management Kubernetes cluster]
+      subgraph Forge[Forge platform services]
+        API[Unified Go REST API]
+        Policy[Tenant authorization / quota / approval]
+        Controller[Background reconciliation / retries / TTL]
+        Telemetry[Measured metrics / lifecycle audit]
+        API --> Policy --> Controller
+        API -.-> Telemetry
+        Controller -.-> Telemetry
+      end
+      Foundation[Kubernetes API / etcd-backed CRDs / writer Lease / scoped RBAC]
+      Controller --> Foundation
     end
-    R --> CRD[(Durable WorkloadRequest CRDs)]
-    W --> CRD
-    S --> CRD
-    Q --> L[Shared writer Lease]
-    Q --> CRD
-    I --> K[Kubernetes adapter: verified]
-    I --> V[KubeVirt adapter: runtime pending]
-    E -.-> F[Bare metal / GPU / storage extensions]
-    K --> D[Deployment + Service]
-    V --> VM[VirtualMachine + VMI observation]
-    D --> Cluster[Configured test cluster]
-    VM --> Cluster
+    Foundation --> Compute[Compute resource domain]
+    Foundation -.-> Storage[Storage resource domain: in progress]
+    Foundation --> Network[Network resource domain]
+    Compute --> Pods[Deployment lifecycle: verified]
+    Compute -.-> VM[KubeVirt: real runtime pending]
+    Storage -.-> PVC[PVC / StorageClass / provisioner / retention]
+    Network --> Service[ClusterIP Service: verified]
+    Network -.-> Fabric[Enforced tenant networking / external SDN or DPU: planned]
+    Pods --> Capacity[Managed workloads and infrastructure capacity]
+    VM -.-> Capacity
+    PVC -.-> Capacity
+    Service --> Capacity
+    Fabric -.-> Capacity
 ```
+
+**Kubernetes is the management foundation, not a peer resource adapter beside storage and networking.** Forge's application control plane owns tenant policy and resource workflows; Kubernetes supplies cluster orchestration and declarative state. Compute, Storage and Network are the resource domains controlled below that foundation. The lab shares one kind cluster between management and tenant namespaces; it does not claim separate production tenant clusters.
+
+**Current status:** the Go API/controller deployment completed a local in-cluster rollout before the project was paused. Local Docker, cluster execution and background development are currently stopped. The unified compute/storage/network integration remains unfinished and is not a released capability. The public Site is a static showcase and does not resume the local runtime.
+
+Public-source context: [NICo runs its site control plane on Kubernetes](https://docs.nvidia.com/infra-controller/documentation/getting-started/prerequisites/hardware), [NVKE management cluster and infrastructure providers](https://docs.nvidia.com/nvke/documentation/install-nvke/infrastructure-providers), and [CAPLL calls the LaunchLayer API](https://docs.nvidia.com/nvke/documentation/install-nvke/configure-an-infrastructure-provider-launch-layer). These establish specific public component relationships; this project does not reproduce NVIDIA's internal architecture.
+
 
 An idempotent request enters `PendingApproval`, then `Provisioning` after approval. A background worker automatically creates missing owned resources and observes readiness; no advance call is required. TTL begins at creation, including approval wait. Tenant members request environments; administrators approve the immutable specification. Readiness comes from provider status, never merely from a successful create call. DELETE persists `Deleting` intent and reports `Deleted` only after resources disappear. UID ownership checks, deletion preconditions, and status-conflict retries protect the boundaries.
 
@@ -103,9 +118,9 @@ Screenshots are captured from the running public site and retain its simulation 
 </details>
 
 <details>
-<summary><strong>Architecture — clients, unified API, six platform responsibilities, and infrastructure adapters</strong></summary>
+<summary><strong>Architecture — Kubernetes-hosted management plane and compute, storage, network resource domains</strong></summary>
 
-![Layered architecture — public presentation](docs/screenshots/architecture.jpg)
+![Kubernetes-hosted control plane above compute, storage and network resource domains](web/assets/architecture.svg)
 
 </details>
 

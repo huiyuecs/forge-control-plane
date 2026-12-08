@@ -2,6 +2,16 @@
 
 Forge provides one infrastructure API for a human dashboard and future typed agent clients. The live path uses Kubernetes as its desired-state store and provider; the default simulator and public static website remain separate, explicitly synthetic modes.
 
+## Deployment topology
+
+![Kubernetes-hosted Forge architecture](../web/assets/architecture.svg)
+
+Human clients, future agent tools and partners use the Forge API. The Go API, tenant policy and background controllers are management services deployed on Kubernetes, with the Kubernetes API, etcd-backed CRDs, writer Lease and scoped RBAC as their foundation. Compute, storage and networking are resource domains reached through Kubernetes extensions and provider interfaces, not peers of the management runtime itself.
+
+The local in-cluster API/controller rollout was completed before the project was paused. Current local runtime and Docker are stopped; the public Site is static. Management and tenant namespaces share one kind cluster in this lab. Independent workload clusters and external infrastructure are future deployment topologies. Storage integration in the working tree is unfinished and is not part of the verified request lifecycle described below.
+
+NVIDIA public documentation shows a [Kubernetes-hosted NICo site controller](https://docs.nvidia.com/infra-controller/documentation/getting-started/prerequisites/hardware) and [NVKE management services plus CAPLL/CAPNICo on a management cluster](https://docs.nvidia.com/nvke/documentation/install-nvke/infrastructure-providers). [CAPLL invokes the LaunchLayer API](https://docs.nvidia.com/nvke/documentation/install-nvke/configure-an-infrastructure-provider-launch-layer); this does not establish that all LaunchLayer services have the same deployment topology.
+
 ## Request and control paths
 
 1. The access layer verifies a high-entropy bearer credential against an operator-configured digest and binds it to a tenant or administrator identity. Only administrators can select another configured tenant or approve provisioning.
