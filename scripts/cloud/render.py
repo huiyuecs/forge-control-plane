@@ -48,6 +48,9 @@ def render():
         r['Subnet'+suffix]={'Type':'AWS::EC2::Subnet','Properties':{'VpcId':ref('VPC'),'CidrBlock':cidr,'AvailabilityZone':{'Fn::Select':[index,{'Fn::GetAZs':''}]},'MapPublicIpOnLaunch':True,'Tags':TAG}}
         r['Assoc'+suffix]={'Type':'AWS::EC2::SubnetRouteTableAssociation','Properties':{'SubnetId':ref('Subnet'+suffix),'RouteTableId':ref('Routes')}}
     r['Cluster']={'Type':'AWS::EKS::Cluster','Properties':{'Name':'forge-interview-demo','Version':'1.35','RoleArn':get('ClusterRole'),'AccessConfig':{'AuthenticationMode':'API','BootstrapClusterCreatorAdminPermissions':True},'UpgradePolicy':{'SupportType':'STANDARD'},'ResourcesVpcConfig':{'SubnetIds':[ref('SubnetA'),ref('SubnetB')],'EndpointPublicAccess':True,'EndpointPrivateAccess':True},'Tags':TAG}}
+    operator_network = OUT/'operator-network.json'
+    if operator_network.exists():
+        r['Cluster']['Properties']['ResourcesVpcConfig']['PublicAccessCidrs'] = json.loads(operator_network.read_text())['publicAccessCidrs']
     r['NodeTemplate']={'Type':'AWS::EC2::LaunchTemplate','Properties':{'LaunchTemplateName':'forge-demo-nodes','LaunchTemplateData':{'MetadataOptions':{'HttpEndpoint':'enabled','HttpTokens':'required','HttpPutResponseHopLimit':1},'BlockDeviceMappings':[{'DeviceName':'/dev/xvda','Ebs':{'VolumeSize':20,'VolumeType':'gp3','Encrypted':True,'DeleteOnTermination':True}}]},'TagSpecifications':[{'ResourceType':'launch-template','Tags':TAG}]}}
     r['Nodes']={'Type':'AWS::EKS::Nodegroup','DependsOn':['DefaultRoute','AssocA','AssocB'],'Properties':{'ClusterName':ref('Cluster'),'NodegroupName':'demo-workers','NodeRole':get('NodeRole'),'Subnets':[ref('SubnetA')],'InstanceTypes':['m7i-flex.large'],'AmiType':'AL2023_x86_64_STANDARD','CapacityType':'ON_DEMAND','LaunchTemplate':{'Id':ref('NodeTemplate'),'Version':get('NodeTemplate','LatestVersionNumber')},'ScalingConfig':{'MinSize':2,'MaxSize':2,'DesiredSize':2},'Tags':{'DeploymentScope':SCOPE}}}
     save('infra',r,{'ClusterName':ref('Cluster'),'VpcId':ref('VPC'),'NodeRole':get('NodeRole')})
@@ -64,7 +67,8 @@ def render():
       allow(['cloudfront:GetDistribution','cloudfront:GetDistributionConfig','cloudfront:UpdateDistribution','cloudfront:DeleteDistribution','cloudfront:ListTagsForResource','cloudfront:DeleteFunction','cloudfront:DescribeFunction','cloudfront:GetFunction']),
       allow(['events:RemoveTargets','events:DeleteRule','events:DescribeRule','events:ListTargetsByRule'],sub('arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/forge-demo-*')),
       allow(['lambda:DeleteFunction','lambda:GetFunction','lambda:RemovePermission','lambda:GetPolicy'],sub('arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:forge-demo-*')),
-      allow(['logs:DeleteLogGroup','logs:DescribeLogGroups'],sub('arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/*/forge-demo-*')),
+      allow(['logs:DescribeLogGroups']),
+      allow(['logs:DeleteLogGroup','logs:ListTagsForResource'],sub('arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/*/forge-demo-*')),
       allow(['logs:CreateLogStream','logs:PutLogEvents'],sub('arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/forge-demo-cleanup:*'))]
     guard={
       'Role':role('lambda.amazonaws.com',statements=actions),
