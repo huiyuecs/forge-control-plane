@@ -15,6 +15,13 @@ config='''events {}\nhttp {
  server { listen 8080; client_max_body_size 512k;
   if ($http_x_forge_origin_key != "__KEY__") { return 403; }
   if ($backend = "") { return 403; }
+  location /grafana/ {
+   if ($http_x_forge_app != "trade") { return 404; }
+   proxy_pass http://grafana.cloudscaletrade.svc.cluster.local:3000;
+   proxy_set_header Host $host;
+   proxy_set_header X-Forwarded-Proto https;
+   proxy_buffering off;
+  }
   location / {
    proxy_pass http://$backend;
    proxy_set_header Host $host;

@@ -1,12 +1,12 @@
 # Shared AWS project: two-day demonstration preparation
 
-Status: **not deployed**. Do not create infrastructure until the user confirms that the budget is configured. The total gross budget is USD 100 across all three applications, for at most 48 hours. Credits do not increase that cap. The existing AWS Settings project is in US East (Ohio), `us-east-2`.
+Status: **provisioning** after the user confirmed the budget. Public application readiness is not yet verified. The total gross budget is USD 100 across all three applications, for at most 48 hours. Credits do not increase that cap. The existing AWS Settings project is in US East (Ohio), `us-east-2`.
 
 ## Prepared scope
 
 `deploy/cloud/preparation.json` records the resource envelope, application inventory, remaining gates and cleanup sequence. `deploy/cloud/namespaces.json` is an unapplied namespace manifest. These files are preparation artifacts, not a tested cluster provisioner or complete three-application installation.
 
-Use one EKS cluster and one managed On-Demand worker as the initial candidate: 4 vCPU / 16 GiB, 40 GiB gp3 root disk, desired/min/max one node. Recheck Ohio pricing and instance availability before creation. Select a Kubernetes version still in standard support; do not reuse the local cluster version without checking its EKS support status. Avoid Spot interruption during the interview. Do not provision a NAT Gateway or a separate load balancer per application. If a public ingress becomes necessary, price and protect it before creating it.
+Use one EKS cluster and two Free Plan eligible m7i-flex.large managed On-Demand workers: 4 vCPU / 16 GiB total, 20 GiB gp3 root disk each, fixed maximum two nodes. Recheck Ohio pricing and instance availability before creation. Select a Kubernetes version still in standard support; do not reuse the local cluster version without checking its EKS support status. Avoid Spot interruption during the interview. Do not provision a NAT Gateway or a separate load balancer per application. If a public ingress becomes necessary, price and protect it before creating it.
 
 Namespace allocation:
 
@@ -15,7 +15,7 @@ Namespace allocation:
 - `forge-agent`: Python agent runtime.
 - `cloudscaletrade`: Java application, PostgreSQL, Kafka and Redis.
 
-Namespaces are organizational boundaries, not proof of network isolation. Configure scoped RBAC, application-specific secrets and resource limits before rollout. Schedule tenant demos sequentially if their resource requests would exceed node allocatable capacity. Do not claim a multi-node fleet or high availability from this single-worker cluster.
+Namespaces are organizational boundaries, not proof of network isolation. Configure scoped RBAC, application-specific secrets and resource limits before rollout. Schedule tenant demos sequentially if their resource requests would exceed node allocatable capacity. Do not claim a multi-node fleet or high availability from this small demonstration cluster.
 
 ## Source and application work remaining
 

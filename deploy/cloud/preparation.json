@@ -1,24 +1,24 @@
 {
-  "status": "PREPARATION_ONLY_WAITING_FOR_USER_BUDGET",
+  "status": "PROVISIONING_AFTER_USER_BUDGET_CONFIRMATION",
   "region": "us-east-2",
   "awsProject": "Existing AWS Settings project; three applications share one AWS account",
   "grossBudgetUSD": 100,
-  "creditAssumption": "Not relied on for the gross spending limit; eligibility must be checked before deployment",
+  "creditAssumption": "Credit balance is tracked separately; gross spending envelope stays 100 USD",
   "maxLifetimeHours": 48,
   "cleanupStartAfterHours": 44,
   "cluster": {
     "name": "forge-interview-demo",
     "count": 1,
-    "kubernetesVersion": "SELECT_STANDARD_SUPPORT_VERSION_BEFORE_CREATION",
-    "nodeTypeCandidate": "t3.xlarge",
+    "kubernetesVersion": "1.35",
+    "nodeTypeCandidate": "m7i-flex.large",
     "vcpus": 4,
     "memoryGiB": 16,
-    "desiredNodes": 1,
-    "maxNodes": 1,
-    "rootDiskGiB": 40,
+    "desiredNodes": 2,
+    "maxNodes": 2,
+    "rootDiskGiB": 20,
     "natGateways": 0,
     "loadBalancers": 0,
-    "publicApplicationEndpoints": "Not provisioned; authenticated TLS access must be designed before public exposure"
+    "publicApplicationEndpoints": "Three temporary password-protected CloudFront viewer endpoints; provisioning pending"
   },
   "applications": [
     {

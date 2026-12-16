@@ -5,7 +5,7 @@ from render import OUT, ROOT, SCOPE, TAG, role, allow, ref, get, sub, save
 COMMITS={
  'control':'c2bf02c97f38d45aa839318fcecbdce73be49082',
  'agent':'1fbea04a4210d51910c13ee91646cc442b094662',
- 'trade':'a15f6cf73f5c6758beb248e5a29190cf5afcf6dc',
+ 'trade':'a1088f037c31523f9a21684885d8789367ebeedf',
 }
 commands=[]
 for name,repo in [('control','forge-control-plane'),('agent','Forge-Self-Evolving-Agent-Runtime'),('trade','cloudscaletrade-java')]:
@@ -13,7 +13,7 @@ for name,repo in [('control','forge-control-plane'),('agent','Forge-Self-Evolvin
 commands += [
  'docker build -t "$REGISTRY/forge-demo/control:demo" control',
  'docker build -f agent/deploy/cloud/Dockerfile -t "$REGISTRY/forge-demo/agent:demo" agent',
- 'docker build -t "$REGISTRY/forge-demo/trade:demo" trade',
+ 'docker build --build-arg VITE_GRAFANA_URL=/grafana/d/cloudscaletrade -t "$REGISTRY/forge-demo/trade:demo" trade',
  'docker push "$REGISTRY/forge-demo/control:demo"',
  'docker push "$REGISTRY/forge-demo/agent:demo"',
  'docker push "$REGISTRY/forge-demo/trade:demo"',
