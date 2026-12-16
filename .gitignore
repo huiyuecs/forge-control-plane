@@ -9,3 +9,6 @@ dist/
 
 .local/
 *.kubeconfig
+
+__pycache__/
+*.pyc
