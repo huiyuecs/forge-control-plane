@@ -12,12 +12,17 @@ config='''events {}\nhttp {
   trade trading-app.cloudscaletrade.svc.cluster.local:8080;
   default "";
  }
+ map $http_x_forge_app $upstream_origin {
+  control "";
+  default $http_origin;
+ }
  server { listen 8080; client_max_body_size 512k;
   if ($http_x_forge_origin_key != "__KEY__") { return 403; }
   if ($backend = "") { return 403; }
   location /grafana/ {
    if ($http_x_forge_app != "trade") { return 404; }
-   proxy_pass http://grafana.cloudscaletrade.svc.cluster.local:3000;
+   set $grafana_backend grafana.cloudscaletrade.svc.cluster.local:3000;
+   proxy_pass http://$grafana_backend;
    proxy_set_header Host $host;
    proxy_set_header X-Forwarded-Proto https;
    proxy_buffering off;
@@ -25,6 +30,7 @@ config='''events {}\nhttp {
   location / {
    proxy_pass http://$backend;
    proxy_set_header Host $host;
+   proxy_set_header Origin $upstream_origin;
    proxy_set_header X-Forwarded-Proto https;
    proxy_buffering off;
    proxy_read_timeout 180s;

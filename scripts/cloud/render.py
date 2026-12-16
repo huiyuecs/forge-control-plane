@@ -57,7 +57,7 @@ def render():
     # Cleanup uses CloudFormation's exact registered stack IDs and verifies tags first.
     actions=[allow(['cloudformation:DescribeStacks','cloudformation:DeleteStack','cloudformation:ListStackResources'],stacks),
       allow(['eks:DescribeCluster','eks:DeleteCluster','eks:DescribeNodegroup','eks:DeleteNodegroup'],[sub('arn:aws:eks:${AWS::Region}:${AWS::AccountId}:cluster/forge-interview-demo'),sub('arn:aws:eks:${AWS::Region}:${AWS::AccountId}:nodegroup/forge-interview-demo/*/*')]),
-      allow(['ec2:Describe*','ec2:DeleteVpc','ec2:DeleteSubnet','ec2:DeleteSecurityGroup','ec2:DeleteRoute','ec2:DeleteRouteTable','ec2:DisassociateRouteTable','ec2:DetachInternetGateway','ec2:DeleteInternetGateway','ec2:DeleteLaunchTemplate']),
+      allow(['ec2:Describe*','ec2:DeleteVpc','ec2:DeleteSubnet','ec2:DeleteSecurityGroup','ec2:RevokeSecurityGroupIngress','ec2:DeleteRoute','ec2:DeleteRouteTable','ec2:DisassociateRouteTable','ec2:DetachInternetGateway','ec2:DeleteInternetGateway','ec2:DeleteLaunchTemplate']),
       allow(['iam:GetRole','iam:DeleteRole','iam:DetachRolePolicy','iam:DeleteRolePolicy','iam:ListRolePolicies','iam:ListAttachedRolePolicies','iam:ListInstanceProfilesForRole','iam:ListRoleTags'],sub('arn:aws:iam::${AWS::AccountId}:role/forge-demo-*')),
       allow(['codebuild:DeleteProject','codebuild:BatchGetProjects'],sub('arn:aws:codebuild:${AWS::Region}:${AWS::AccountId}:project/forge-demo-*')),
       allow(['ecr:DeleteRepository','ecr:DescribeRepositories','ecr:ListImages','ecr:BatchDeleteImage'],sub('arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/forge-demo/*')),
