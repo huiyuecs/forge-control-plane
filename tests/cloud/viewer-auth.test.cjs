@@ -1,0 +1,10 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('scripts/cloud/viewer-auth.js','utf8').replaceAll('__SESSION__','secret-session').replaceAll('__BASIC__','Basic valid-login');
+const ctx={};vm.createContext(ctx);vm.runInContext(source,ctx);
+const req=()=>({method:'GET',uri:'/',querystring:{backend:{value:'1'}},headers:{host:{value:'demo.cloudfront.net'}},cookies:{}});
+assert.equal(ctx.handler({request:req()}).statusCode,401);
+let r=req();r.headers.authorization={value:'Basic valid-login'};let response=ctx.handler({request:r});assert.equal(response.statusCode,302);assert.equal(response.headers.location.value,'/?backend=1');assert.match(response.cookies.forge_demo_session.attributes,/Secure; HttpOnly/);
+r=req();r.cookies.forge_demo_session={value:'secret-session'};r.headers.authorization={value:'Bearer tenant-token'};assert.equal(ctx.handler({request:r}).headers.authorization.value,'Bearer tenant-token');
+r.method='POST';r.headers.origin={value:'https://attacker.example'};assert.equal(ctx.handler({request:r}).statusCode,403);
+r.headers.origin={value:'https://demo.cloudfront.net'};assert.equal(ctx.handler({request:r}).method,'POST');
+console.log('PASS: unauthenticated denial, login cookie, query preservation, bearer forwarding and CSRF origin boundary');

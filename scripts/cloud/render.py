@@ -31,6 +31,8 @@ def render():
         start=datetime.datetime.now(datetime.timezone.utc)
         life={'scope':SCOPE,'region':'us-east-2','budgetUSD':100,'preparedAt':start.isoformat(),'deleteAfter':(start+datetime.timedelta(hours=44)).isoformat(),'latestFinish':(start+datetime.timedelta(hours=48)).isoformat(),'stackOrder':['forge-demo-edge','forge-demo-build','forge-demo-infra','forge-demo-guard']}
         statefile.write_text(json.dumps(life,indent=2)+'\n')
+    if datetime.datetime.now(datetime.timezone.utc) >= datetime.datetime.fromisoformat(life['deleteAfter']):
+        raise SystemExit('Saved deployment lifecycle has expired; do not reuse its scope or silently extend its deadline.')
     # One stack owns the cluster and node group. CloudFormation deletes nodes
     # before the control plane and networking because of these references.
     r={
@@ -46,7 +48,7 @@ def render():
         r['Subnet'+suffix]={'Type':'AWS::EC2::Subnet','Properties':{'VpcId':ref('VPC'),'CidrBlock':cidr,'AvailabilityZone':{'Fn::Select':[index,{'Fn::GetAZs':''}]},'MapPublicIpOnLaunch':True,'Tags':TAG}}
         r['Assoc'+suffix]={'Type':'AWS::EC2::SubnetRouteTableAssociation','Properties':{'SubnetId':ref('Subnet'+suffix),'RouteTableId':ref('Routes')}}
     r['Cluster']={'Type':'AWS::EKS::Cluster','Properties':{'Name':'forge-interview-demo','Version':'1.35','RoleArn':get('ClusterRole'),'AccessConfig':{'AuthenticationMode':'API','BootstrapClusterCreatorAdminPermissions':True},'UpgradePolicy':{'SupportType':'STANDARD'},'ResourcesVpcConfig':{'SubnetIds':[ref('SubnetA'),ref('SubnetB')],'EndpointPublicAccess':True,'EndpointPrivateAccess':True},'Tags':TAG}}
-    r['Nodes']={'Type':'AWS::EKS::Nodegroup','DependsOn':['DefaultRoute','AssocA','AssocB'],'Properties':{'ClusterName':ref('Cluster'),'NodegroupName':'demo-workers','NodeRole':get('NodeRole'),'Subnets':[ref('SubnetA')],'InstanceTypes':['t3.xlarge'],'AmiType':'AL2023_x86_64_STANDARD','CapacityType':'ON_DEMAND','DiskSize':40,'ScalingConfig':{'MinSize':1,'MaxSize':1,'DesiredSize':1},'Tags':{'DeploymentScope':SCOPE}}}
+    r['Nodes']={'Type':'AWS::EKS::Nodegroup','DependsOn':['DefaultRoute','AssocA','AssocB'],'Properties':{'ClusterName':ref('Cluster'),'NodegroupName':'demo-workers','NodeRole':get('NodeRole'),'Subnets':[ref('SubnetA')],'InstanceTypes':['m7i-flex.large'],'AmiType':'AL2023_x86_64_STANDARD','CapacityType':'ON_DEMAND','DiskSize':40,'ScalingConfig':{'MinSize':2,'MaxSize':2,'DesiredSize':2},'Tags':{'DeploymentScope':SCOPE}}}
     save('infra',r,{'ClusterName':ref('Cluster'),'VpcId':ref('VPC'),'NodeRole':get('NodeRole')})
     account='${AWS::AccountId}';region='${AWS::Region}'
     stacks=[sub('arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/'+v+'/*') for v in life['stackOrder']]
@@ -55,12 +57,12 @@ def render():
     actions=[allow(['cloudformation:DescribeStacks','cloudformation:DeleteStack','cloudformation:ListStackResources'],stacks),
       allow(['eks:DescribeCluster','eks:DeleteCluster','eks:DescribeNodegroup','eks:DeleteNodegroup'],[sub('arn:aws:eks:${AWS::Region}:${AWS::AccountId}:cluster/forge-interview-demo'),sub('arn:aws:eks:${AWS::Region}:${AWS::AccountId}:nodegroup/forge-interview-demo/*/*')]),
       allow(['ec2:Describe*','ec2:DeleteVpc','ec2:DeleteSubnet','ec2:DeleteSecurityGroup','ec2:DeleteRoute','ec2:DeleteRouteTable','ec2:DisassociateRouteTable','ec2:DetachInternetGateway','ec2:DeleteInternetGateway']),
-      allow(['iam:GetRole','iam:DeleteRole','iam:DetachRolePolicy','iam:DeleteRolePolicy','iam:ListRolePolicies','iam:ListAttachedRolePolicies'],sub('arn:aws:iam::${AWS::AccountId}:role/forge-demo-*')),
+      allow(['iam:GetRole','iam:DeleteRole','iam:DetachRolePolicy','iam:DeleteRolePolicy','iam:ListRolePolicies','iam:ListAttachedRolePolicies','iam:ListInstanceProfilesForRole','iam:ListRoleTags'],sub('arn:aws:iam::${AWS::AccountId}:role/forge-demo-*')),
       allow(['codebuild:DeleteProject','codebuild:BatchGetProjects'],sub('arn:aws:codebuild:${AWS::Region}:${AWS::AccountId}:project/forge-demo-*')),
       allow(['ecr:DeleteRepository','ecr:DescribeRepositories','ecr:ListImages','ecr:BatchDeleteImage'],sub('arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/forge-demo/*')),
       allow(['cloudfront:GetDistribution','cloudfront:GetDistributionConfig','cloudfront:UpdateDistribution','cloudfront:DeleteDistribution','cloudfront:ListTagsForResource','cloudfront:DeleteFunction','cloudfront:DescribeFunction','cloudfront:GetFunction']),
-      allow(['events:RemoveTargets','events:DeleteRule','events:DescribeRule'],sub('arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/forge-demo-*')),
-      allow(['lambda:DeleteFunction','lambda:GetFunction','lambda:RemovePermission'],sub('arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:forge-demo-*')),
+      allow(['events:RemoveTargets','events:DeleteRule','events:DescribeRule','events:ListTargetsByRule'],sub('arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/forge-demo-*')),
+      allow(['lambda:DeleteFunction','lambda:GetFunction','lambda:RemovePermission','lambda:GetPolicy'],sub('arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:forge-demo-*')),
       allow(['logs:DeleteLogGroup','logs:DescribeLogGroups'],sub('arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/*/forge-demo-*')),
       allow(['logs:CreateLogStream','logs:PutLogEvents'],sub('arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/forge-demo-cleanup:*'))]
     guard={

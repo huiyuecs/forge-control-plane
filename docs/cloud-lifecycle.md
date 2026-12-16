@@ -8,4 +8,10 @@ The safety tests reject unowned stacks, do not treat permission errors as absent
 
 The schedule is a best-effort cleanup mechanism, not a guaranteed instantaneous billing cap. If deletion fails, inspect Lambda errors and CloudFormation events and complete cleanup manually. Verify absence of owned stacks and leftover billable resources after deletion. Export interview evidence before cleanup starts. Do not delete the AWS Project/account or pre-existing resources.
 
-The first cloud target is one EKS 1.35 standard-support cluster with one 4-vCPU/16-GiB On-Demand node, fixed maximum one node, no NAT Gateway and no separate app load balancers. This is a temporary demonstration architecture, not a production HA design. Recompute regional prices before creation. No external model invocation or 665-task benchmark is included.
+The first cloud target is one EKS 1.35 standard-support cluster with two Free Plan eligible m7i-flex.large On-Demand nodes (4 vCPU / 16 GiB in total), fixed maximum two nodes, no NAT Gateway and no separate app load balancers. This is a temporary demonstration architecture, not a production HA design. Recompute regional prices before creation. No external model invocation or 665-task benchmark is included.
+
+The initial t3.xlarge node could not launch under the Free Plan instance restrictions. No instance or application data existed. The infrastructure was recreated with two eligible nodes; the original absolute cleanup deadline was retained.
+
+Public access uses three CloudFront viewer HTTPS endpoints with a temporary password-to-HttpOnly-cookie gate. Cross-origin mutations are rejected before proxying. Origin traffic uses HTTP on a single NodePort, restricted to the AWS CloudFront origin-facing managed prefix list and a random origin header. This is not end-to-end TLS and is a short-lived lab limitation; production needs encrypted origin transport and managed identity. The gateway keeps databases and Kafka private. Access credentials remain in `.local/cloud/` and must never be committed.
+
+The Agent web server retains its loopback listener, per-session cookie and CSRF checks behind a same-Pod proxy. The public edge validates browser Origin before that proxy normalizes local Host/Origin. No external model key is configured by the deployment, so cloud UI availability is distinct from a successful model invocation.

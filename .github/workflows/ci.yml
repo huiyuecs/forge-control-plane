@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: python3 -m unittest discover -s tests/cloud -v
+      - run: node tests/cloud/viewer-auth.test.cjs
       - run: node --check web/app.mjs
       - run: node --test web/*.test.mjs
       - run: python3 scripts/export_demo.py --output dist
