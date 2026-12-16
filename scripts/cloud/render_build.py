@@ -3,7 +3,7 @@ import json
 from render import OUT, ROOT, SCOPE, TAG, role, allow, ref, get, sub, save
 
 COMMITS={
- 'control':'c2bf02c97f38d45aa839318fcecbdce73be49082',
+ 'control':'6784635f820e03f3f369cce2c0600c0ac8a4089b',
  'agent':'1fbea04a4210d51910c13ee91646cc442b094662',
  'trade':'a1088f037c31523f9a21684885d8789367ebeedf',
 }

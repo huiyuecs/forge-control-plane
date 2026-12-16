@@ -43,3 +43,7 @@ The Agent web server retains its loopback listener, per-session cookie and CSRF 
 The edge also validates HTTPS browser mutations before the origin gateway removes Origin for the existing HTTP-only Go handler. Bearer authentication and tenant authorization remain enabled. The random origin header and CloudFront-only security group are required parts of this trust boundary.
 
 The application-level Forge region remains the supported logical `us-east` value; the physical AWS region is `us-east-2`. They are separate configuration concepts. Image references are pinned to the digests of successful cloud builds. Local-path volumes are node-local, disposable lab storage and do not demonstrate EBS CSI or multi-node storage failover.
+
+## Updating the Control Plane UI
+
+`FORGE_AWS_CLI=/path/to/aws python3 scripts/cloud/update_control.py` rebuilds only the current committed Control Plane source using the existing bounded CodeBuild project. It checks the original absolute expiry and armed guard, pins the successful image digest, applies only the Control Plane Deployment, waits for readiness and verifies the original Lambda expiry is unchanged. Existing tenant requests and other application deployments are preserved. No new cluster, GPU worker, additional node or cleanup extension is requested by this update. The hardware lab remains browser-only in the AWS-hosted UI.

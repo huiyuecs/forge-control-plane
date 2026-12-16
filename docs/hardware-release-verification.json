@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "6784635f820e03f3f369cce2c0600c0ac8a4089b",
+  "imageDigest": "sha256:63a3d1319158f2f7c1c8fa5f06e11b365ce0e976a1ce4713980d2d66735c6ae8",
+  "rollout": "Ready",
+  "deleteAfter": "2026-12-18T04:55:44.082685+00:00",
+  "budgetUSD": 100,
+  "nodeCountUnchanged": true,
+  "verifiedAt": "2026-12-16T14:40:17.478950+00:00",
+  "publicDemo": "https://forge-control-plane-huiyuecs.goforreal-1179.chatgpt.site/#hardware",
+  "awsDemo": "https://d3sih33dk1fgmf.cloudfront.net/#hardware",
+  "publicSiteVersion": 6,
+  "browserChecks": [
+    "allocation and fault admission",
+    "repair validation restoration and reclamation",
+    "public default-visible Bare Metal architecture",
+    "AWS default-visible Bare Metal architecture"
+  ],
+  "unitTestsPassed": 11,
+  "cloudGuardTestsPassed": 5,
+  "realKubernetesAPIReady": true,
+  "hardwareSource": "Browser-only simulation; no physical hardware calls",
+  "newNodesCreated": 0
+}
