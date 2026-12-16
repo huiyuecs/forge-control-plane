@@ -14,6 +14,12 @@ Go · client-go controller · Tenant authorization · Durable quota reservations
 
 The screenshot above is a local real-cluster capture, not the hosted static demo. It shows an interview test environment; that environment was reclaimed by its five-minute lease.
 
+## Hardware lifecycle lab
+
+[Open the interactive simulation](https://forge-control-plane-huiyuecs.goforreal-1179.chatgpt.site/#hardware) · [EKS-hosted simulation](https://d3sih33dk1fgmf.cloudfront.net/#hardware) · [Walkthrough and metric sources](docs/hardware-lab.md)
+
+Discover and validate a modeled server, reserve it exclusively for a tenant, inject a fault, approve remediation, quarantine, drain, repair, revalidate, restore and reclaim it. The dashboard derives capacity, incidents, recoveries, elapsed workflow time and audit from your actions. All physical hosts and GPUs are explicitly simulated. Nothing in this lab calls Redfish, changes an EKS node or invokes a model. Original container provisioning and API metrics remain separately verified on EKS.
+
 ## What to look for
 
 - **A real resource lifecycle:** create a request, approve it, provision a Deployment and Service, observe actual readiness, and delete only owned resources.
@@ -66,6 +72,11 @@ flowchart TB
     Foundation -.-> Storage[Storage resource domain: in progress]
     Foundation --> Network[Network resource domain]
     Compute --> Pods[Deployment lifecycle: verified]
+    Compute -.-> BareMetal[Bare-metal allocation / reclamation: simulated]
+    Controller -.-> Health[Health / remediation workflow: simulated]
+    BareMetal -.-> NICo[NICo / Redfish: planned]
+    Health -.-> Sentinel[NVSentinel: planned]
+    Telemetry -.-> DCGM[DCGM Exporter: planned]
     Compute -.-> VM[KubeVirt: real runtime pending]
     Storage -.-> PVC[PVC / StorageClass / provisioner / retention]
     Network --> Service[ClusterIP Service: verified]

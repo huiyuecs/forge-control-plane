@@ -8,7 +8,7 @@ Forge provides one infrastructure API for a human dashboard and future typed age
 
 Human clients, future agent tools and partners use the Forge API. The Go API, tenant policy and background controllers are management services deployed on Kubernetes, with the Kubernetes API, etcd-backed CRDs, writer Lease and scoped RBAC as their foundation. Compute, storage and networking are resource domains reached through Kubernetes extensions and provider interfaces, not peers of the management runtime itself.
 
-The local in-cluster API/controller rollout was completed before the project was paused. Current local runtime and Docker are stopped; the public Site is static. Management and tenant namespaces share one kind cluster in this lab. Independent workload clusters and external infrastructure are future deployment topologies. Storage integration in the working tree is unfinished and is not part of the verified request lifecycle described below.
+The committed Go API/controller is verified in a two-worker EKS cluster for a bounded interview deployment. Local cluster execution remains stopped; the public Site is static. Management and tenant namespaces share one EKS cluster in the cloud. Independent workload clusters and external infrastructure are future deployment topologies. Storage integration in the working tree is unfinished and is not part of the verified request lifecycle described below.
 
 NVIDIA public documentation shows a [Kubernetes-hosted NICo site controller](https://docs.nvidia.com/infra-controller/documentation/getting-started/prerequisites/hardware) and [NVKE management services plus CAPLL/CAPNICo on a management cluster](https://docs.nvidia.com/nvke/documentation/install-nvke/infrastructure-providers). [CAPLL invokes the LaunchLayer API](https://docs.nvidia.com/nvke/documentation/install-nvke/configure-an-infrastructure-provider-launch-layer); this does not establish that all LaunchLayer services have the same deployment topology.
 
@@ -39,3 +39,7 @@ API users cannot choose arbitrary images, namespaces, shell commands or kubeconf
 - Controllers perform periodic discovery, not an informer-based large-fleet cache. Scale claims require workload-specific benchmarks.
 
 References: [Kubernetes controllers](https://kubernetes.io/docs/concepts/architecture/controller/), [ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/), [local tenant setup](tenancy.md), [controller](controller.md), [metrics](metrics.md).
+
+## Hardware demo extension
+
+The Hardware lab is a browser simulator alongside the verified API path. Compute includes modeled bare-metal inventory and GPU capacity. Health/remediation and observability span resource domains, with explicit approval and audit stages in the simulator. NICo / Redfish, DCGM Exporter and NVSentinel are planned integration boundaries. The diagram labels verified, simulated and planned components separately. See [the workflow and metric contract](hardware-lab.md).
