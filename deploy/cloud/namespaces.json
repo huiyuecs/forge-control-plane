@@ -1,0 +1,61 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "Namespace",
+      "metadata": {
+        "name": "forge-workloads",
+        "labels": {
+          "app.kubernetes.io/part-of": "forge-interview-demo",
+          "forge.huiyuecs.dev/environment": "cloud-demo"
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Namespace",
+      "metadata": {
+        "name": "forge-alpha",
+        "labels": {
+          "app.kubernetes.io/part-of": "forge-interview-demo",
+          "forge.huiyuecs.dev/environment": "cloud-demo"
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Namespace",
+      "metadata": {
+        "name": "forge-beta",
+        "labels": {
+          "app.kubernetes.io/part-of": "forge-interview-demo",
+          "forge.huiyuecs.dev/environment": "cloud-demo"
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Namespace",
+      "metadata": {
+        "name": "forge-agent",
+        "labels": {
+          "app.kubernetes.io/part-of": "forge-interview-demo",
+          "forge.huiyuecs.dev/environment": "cloud-demo"
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Namespace",
+      "metadata": {
+        "name": "cloudscaletrade",
+        "labels": {
+          "app.kubernetes.io/part-of": "forge-interview-demo",
+          "forge.huiyuecs.dev/environment": "cloud-demo"
+        }
+      }
+    }
+  ]
+}

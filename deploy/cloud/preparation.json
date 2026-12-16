@@ -1,0 +1,74 @@
+{
+  "status": "PREPARATION_ONLY_WAITING_FOR_USER_BUDGET",
+  "region": "us-east-2",
+  "awsProject": "Existing AWS Settings project; three applications share one AWS account",
+  "grossBudgetUSD": 100,
+  "creditAssumption": "Not relied on for the gross spending limit; eligibility must be checked before deployment",
+  "maxLifetimeHours": 48,
+  "cleanupStartAfterHours": 44,
+  "cluster": {
+    "name": "forge-interview-demo",
+    "count": 1,
+    "kubernetesVersion": "SELECT_STANDARD_SUPPORT_VERSION_BEFORE_CREATION",
+    "nodeTypeCandidate": "t3.xlarge",
+    "vcpus": 4,
+    "memoryGiB": 16,
+    "desiredNodes": 1,
+    "maxNodes": 1,
+    "rootDiskGiB": 40,
+    "natGateways": 0,
+    "loadBalancers": 0,
+    "publicApplicationEndpoints": "Not provisioned; authenticated TLS access must be designed before public exposure"
+  },
+  "applications": [
+    {
+      "name": "Forge Control Plane",
+      "repository": "https://github.com/huiyuecs/forge-control-plane",
+      "namespaces": [
+        "forge-workloads",
+        "forge-alpha",
+        "forge-beta"
+      ],
+      "sourcePolicy": "Use a reviewed committed revision; preserve unverified local unified-resource edits"
+    },
+    {
+      "name": "Forge Agent Runtime",
+      "repository": "https://github.com/huiyuecs/Forge-Self-Evolving-Agent-Runtime",
+      "namespaces": [
+        "forge-agent"
+      ],
+      "sourcePolicy": "Containerization and protected access pending; web server is currently loopback-only"
+    },
+    {
+      "name": "CloudScaleTrade",
+      "repository": "https://github.com/huiyuecs/cloudscaletrade-java",
+      "namespaces": [
+        "cloudscaletrade"
+      ],
+      "dependencies": [
+        "PostgreSQL",
+        "Kafka",
+        "Redis"
+      ],
+      "sourcePolicy": "Use committed consumer drill release; generate cloud secrets, never use Compose sample passwords"
+    }
+  ],
+  "gates": [
+    "User confirms budget configured",
+    "AWS CLI login completed for the correct project",
+    "Account plan permits EKS and required IAM/network APIs without an unapproved paid-plan upgrade",
+    "Live regional price check and all-in estimate below 100 USD",
+    "One-shot cloud cleanup scheduled and verified before workload rollout",
+    "Namespace/RBAC/secrets and total requests fit node allocatable capacity",
+    "No model invocation or 665-task evaluation without separate configuration"
+  ],
+  "cleanup": [
+    "Record only resources created by this deployment in a private manifest",
+    "Export test evidence before the deadline",
+    "Delete applications and their owned persistent storage and ingress resources",
+    "Delete managed node group, EKS cluster and deployment-owned network/registry resources in dependency order",
+    "Check for remaining deployment-owned volumes, snapshots, public IPs and load balancers",
+    "Verify deletion completes; stopping EC2 alone does not end EKS or storage billing"
+  ],
+  "costEstimate": "Planning allowance: 20-40 USD gross over 48 hours for this small shared stack; not a price quote or hard billing cap. Recompute for Ohio and actual ingress, storage, CPU credits and taxes before creating resources."
+}
