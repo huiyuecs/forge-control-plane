@@ -6,6 +6,8 @@ Go · client-go controller · Tenant authorization · Durable quota reservations
 
 **[Open the public dashboard](https://forge-control-plane-huiyuecs.goforreal-1179.chatgpt.site)** · [Architecture and tradeoffs](docs/architecture.md) · [API contract](docs/api.md) · [Live cluster setup](docs/live-cluster.md) · [Public implementation evidence](https://forge-control-plane-huiyuecs.goforreal-1179.chatgpt.site/#implementation) · [All interface views](#interface-gallery)
 
+**Temporary real AWS EKS workspace:** [Open the live control plane](https://d3sih33dk1fgmf.cloudfront.net/?backend=1). Verified December 16, 2026; viewer credentials and an application bearer token are required. Automatic cleanup starts December 18 at 04:55 UTC (December 17 at 10:55 PM America/Chicago). The original public simulation stays available after cloud cleanup. [Cloud acceptance evidence](docs/cloud-verification.json) · [Infrastructure and cleanup verification](docs/cloud-infrastructure-verification.json) · [Cloud operations](docs/cloud-lifecycle.md).
+
 ![Measured live dashboard with actual traffic, controller health, and tenant quota](docs/screenshots/live-metrics.png)
 
 **[Tenant setup and sign-in](docs/tenancy.md)** · [Controller behavior](docs/controller.md) · [Metric sources and semantics](docs/metrics.md)
@@ -77,7 +79,7 @@ flowchart TB
 
 **Kubernetes is the management foundation, not a peer resource adapter beside storage and networking.** Forge's application control plane owns tenant policy and resource workflows; Kubernetes supplies cluster orchestration and declarative state. Compute, Storage and Network are the resource domains controlled below that foundation. The lab shares one kind cluster between management and tenant namespaces; it does not claim separate production tenant clusters.
 
-**Current status:** the Go API/controller deployment completed a local in-cluster rollout before the project was paused. Local Docker, cluster execution and background development are currently stopped. The unified compute/storage/network integration remains unfinished and is not a released capability. The public Site is a static showcase and does not resume the local runtime.
+**Current status:** the committed Go API/controller release is deployed inside AWS EKS and has passed an authenticated HTTPS request/approval/creation/readiness/deletion test. The two-node cloud cluster also hosts the Agent and trading applications in separate namespaces. Local cluster execution remains stopped. The unified compute/storage/network integration remains unfinished and is not a released capability. The original public Site stays a separate static showcase.
 
 Public-source context: [NICo runs its site control plane on Kubernetes](https://docs.nvidia.com/infra-controller/documentation/getting-started/prerequisites/hardware), [NVKE management cluster and infrastructure providers](https://docs.nvidia.com/nvke/documentation/install-nvke/infrastructure-providers), and [CAPLL calls the LaunchLayer API](https://docs.nvidia.com/nvke/documentation/install-nvke/configure-an-infrastructure-provider-launch-layer). These establish specific public component relationships; this project does not reproduce NVIDIA's internal architecture.
 

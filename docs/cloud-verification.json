@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "environment": "AWS EKS / HTTPS",
+  "mode": "kubernetes",
+  "checks": [
+    "viewer login",
+    "bearer authentication",
+    "tenant boundary",
+    "cross-origin rejection",
+    "durable request",
+    "idempotency",
+    "quota admission",
+    "administrator approval",
+    "automatic readiness",
+    "measured metrics",
+    "resource reclamation"
+  ],
+  "resources": [
+    {
+      "kind": "Deployment",
+      "name": "forge-req-803761bdcb766e3d4c6966ed",
+      "namespace": "forge-alpha"
+    },
+    {
+      "kind": "Service",
+      "name": "forge-req-803761bdcb766e3d4c6966ed",
+      "namespace": "forge-alpha"
+    }
+  ],
+  "finalState": "Deleted",
+  "verifiedAt": "2026-12-16T12:28:57.198021+00:00",
+  "resourceAbsenceVerifiedByKubectl": true
+}
